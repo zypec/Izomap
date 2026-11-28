@@ -1168,18 +1168,21 @@ one page to every server, a change that an older plugin cannot answer raises bot
 not change the picture, so a position on a map says little about the shot, and the same was felt in
 the game. `RenderService#frame` gives what does: the point the frame's middle is aimed at, the first block its ray
 meets, walked half a block at a time (a wall as much as the ground), and the four corners where
-their own rays meet the world, or on the middle's plane when they meet nothing, never more than two
-frame heights beyond the middle. It reads the world where a chunk is loaded and otherwise the copy
-the camera's preview took (`ChunkCache#any`), and never loads one: a camera far from every player
-stands in chunks the server has unloaded, and read from the loaded world alone its frame went
-back to the ground plane.
-Corners read off a ground plane alone put a 2 degree camera's frame hundreds of blocks past the
-cathedral it photographs. The map draws that frame; dragging it sends a new target, and the plugin
-stands the camera back along its view (`RenderService#standFor`), as it does when facing or tilt
-change with `orbit` and when the zoom or ratio does, at `RenderService#clearDistance`: just in front
-of the nearest thing any of 49 rays across the frame meets, coming in from 160 blocks above the aim.
-It used to keep the distance the camera had, which `standClear` only ever lengthened, so a camera
-dragged over hills climbed with each one and stayed up. A level camera has no ground to aim at; its target is 96
+their own rays meet the world. A corner that meets nothing near, the sky of a nearly level camera,
+is drawn as deep as the middle, so the frame stands on what the picture is of. A plane the camera
+was aimed on (`aimY`, which a drag keeps so the frame lands where it is let go) holds the middle
+only when the ray meets nothing before it: at a 2 degree tilt the plane through the cathedral's
+height lay 500 blocks behind the cathedral, and the frame with it. It reads the world where a chunk
+is loaded and otherwise the copy the camera's preview took (`ChunkCache#any`), and never loads one:
+a camera far from every player stands in chunks the server has unloaded. The map draws that frame;
+dragging it sends a new target, and the plugin stands the camera back along its view
+(`RenderService#standFor`), as it does when facing or tilt change with `orbit` and when the zoom or
+ratio does, at `RenderService#clearDistance`: 49 rays across the frame are walked back from the
+plane through the target, through whatever stands in front of it (a tree before a wall, the ground
+before a building for the rays under it) until 24 blocks of open air, and the camera stands just
+before the last of it. What lies further back is behind the camera, as for a photographer standing
+in front of it. It used to keep the distance the camera had, which `standClear` only ever
+lengthened, so a camera dragged over hills climbed with each one and stayed up. A level camera has no ground to aim at; its target is 96
 blocks ahead.
 
 Requests run on a pool of four; anything touching the world hops to the main thread and is waited

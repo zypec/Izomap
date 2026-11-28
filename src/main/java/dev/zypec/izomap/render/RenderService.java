@@ -238,27 +238,29 @@ public final class RenderService {
             var ahead = centre.clone().add(direction.clone().multiply(LEVEL_TARGET));
             return new Frame(ahead, List.of(), LEVEL_TARGET);
         }
-        // A plane the camera was aimed on stays put as the camera turns, tilts or zooms;
-        // otherwise the middle is whatever its ray meets first, a wall as much as the ground.
-        double t;
-        if (!Double.isNaN(aimY) && aimY < centre.getY()) t = (centre.getY() - aimY) / climb;
-        else {
-            var hit = firstHit(world, chunks, centre, direction, MARCH_REACH);
-            t = !Double.isNaN(hit) ? hit : (centre.getY() - groundAt(world, centre, direction, climb)) / climb;
-        }
+        // The middle is whatever its ray meets first, a wall as much as the ground. A plane
+        // the camera was aimed on holds it when the ray meets nothing before it, so a drag
+        // lands where it was let go; it never puts the middle behind what the picture shows,
+        // which for a nearly level camera is hundreds of blocks.
+        var plane = !Double.isNaN(aimY) && aimY < centre.getY() ? (centre.getY() - aimY) / climb : Double.NaN;
+        var hit = firstHit(world, chunks, centre, direction, Double.isNaN(plane) ? MARCH_REACH : Math.min(MARCH_REACH, plane));
+        var t = !Double.isNaN(hit) ? hit : !Double.isNaN(plane) ? plane
+                : (centre.getY() - groundAt(world, centre, direction, climb)) / climb;
         var target = centre.clone().add(direction.clone().multiply(t));
         var ground = target.getY();
-        // A corner lies where its ray meets the world, or on the plane of the middle when it
-        // meets nothing; never far beyond the middle, or a nearly level camera's frame would
-        // reach hundreds of blocks past what its picture shows.
+        // A corner lies where its ray meets the world. One that meets nothing near (the sky
+        // of a nearly level camera) is drawn as deep as the middle, the frame then standing
+        // on what the picture is of; one that only meets nothing for want of copied chunks
+        // goes to the middle's plane.
         var furthest = t + 2.0 * spanHeight;
         List<Vector> corners = new ArrayList<>(4);
         for (var corner : new double[][]{{-1, 1}, {1, 1}, {1, -1}, {-1, -1}}) {
             var start = centre.clone()
                     .add(basis[0].clone().multiply(corner[0] * spanHeight * ratio / 2.0))
                     .add(basis[1].clone().multiply(corner[1] * spanHeight / 2.0));
-            var hit = firstHit(world, chunks, start, direction, furthest);
-            var reach = Double.isNaN(hit) ? Math.min(furthest, Math.max(0.0, (start.getY() - ground) / climb)) : hit;
+            var met = firstHit(world, chunks, start, direction, furthest);
+            var onPlane = Math.max(0.0, (start.getY() - ground) / climb);
+            var reach = !Double.isNaN(met) ? met : onPlane > t + spanHeight ? t : onPlane;
             corners.add(start.add(direction.clone().multiply(reach)));
         }
         return new Frame(target, corners, t);
@@ -268,8 +270,8 @@ public final class RenderService {
     private static final double MARCH_REACH = 640.0;
     /** How many rays across and down the frame are tried for {@link #clearDistance}. */
     private static final int CLEAR_SAMPLES = 6;
-    /** How far above its aim the world is looked through for what the frame shows: the tallest build worth keeping in a photo. */
-    private static final double CLEAR_RISE = 160.0;
+    /** How much open air a ray walked back towards the camera crosses before what is further back no longer counts as in front. */
+    private static final double CLEAR_GAP = 24.0;
     /** How far in front of a camera the nearest thing it shows is kept, and how high above its aim it stands at least. */
     private static final double CLEAR_MARGIN = 2.0;
     private static final double CLEAR_ABOVE = 4.0;
@@ -306,11 +308,15 @@ public final class RenderService {
 
     /**
      * The least distance back along its view a camera aimed at {@code target} can stand:
-     * just in front of the nearest thing any part of its frame shows. An orthographic
-     * picture is the same from any distance along the view, so the camera is kept as near as
-     * that allows rather than as far as it once was, and does not climb a little more with
-     * every hill it is moved over. Rays are tried across the frame, each from where it is
-     * {@link #CLEAR_RISE} above the aim. Main thread.
+     * just in front of what its frame shows. Each of a grid of rays across the frame is
+     * walked back from the plane through the target towards the camera, through whatever
+     * stands in front of that plane (a tree before a wall, the ground in front of a building
+     * for the rays under it) until it has gone {@link #CLEAR_GAP} blocks through open air;
+     * the camera stands just before the last of it. An orthographic picture is the same from
+     * any distance along the view, so the camera is kept that near rather than as far as it
+     * once was, and does not climb with every hill it is moved over. What lies further back
+     * is behind the camera and not in the photo, as for a photographer standing in front of
+     * it. Main thread.
      */
     public double clearDistance(Location target, float yaw, float pitch, float zoom, double ratio, ChunkCache chunks) {
         var direction = directionFrom(yaw, pitch);
@@ -321,19 +327,48 @@ public final class RenderService {
         var basis = basisFrom(direction);
         var spanHeight = plugin.config().frameHeight() / zoom;
         var spanWidth = spanHeight * ratio;
+        var back = direction.clone().multiply(-1.0);
         var needed = least;
         for (var i = 0; i <= CLEAR_SAMPLES; i++)
             for (var j = 0; j <= CLEAR_SAMPLES; j++) {
                 var through = target.toVector()
                         .add(basis[0].clone().multiply((i / (double) CLEAR_SAMPLES - 0.5) * spanWidth))
                         .add(basis[1].clone().multiply((j / (double) CLEAR_SAMPLES - 0.5) * spanHeight));
-                var top = Math.min(world.getMaxHeight(), target.getY() + CLEAR_RISE);
-                var back = Math.min(MARCH_REACH, Math.max(0.0, (top - through.getY()) / climb));
-                var from = through.clone().subtract(direction.clone().multiply(back));
-                var hit = firstHit(world, chunks, from, direction, back);
-                if (!Double.isNaN(hit)) needed = Math.max(needed, back - hit + CLEAR_MARGIN);
+                needed = Math.max(needed, inFront(world, chunks, through, back) + CLEAR_MARGIN);
             }
         return needed;
+    }
+
+    /**
+     * How far back from {@code from}, along {@code back}, the last solid block lies before
+     * {@link #CLEAR_GAP} blocks of open air; 0 when there is none.
+     */
+    private static double inFront(World world, ChunkCache chunks, Vector from, Vector back) {
+        int bottom = world.getMinHeight(), top = world.getMaxHeight();
+        var id = world.getUID();
+        long lastKey = Long.MIN_VALUE;
+        org.bukkit.ChunkSnapshot copy = null;
+        var loaded = false;
+        double last = 0.0, open = 0.0;
+        for (var s = 0.0; s <= MARCH_REACH && open < CLEAR_GAP; s += 1.0) {
+            var y = (int) Math.floor(from.getY() + back.getY() * s);
+            if (y >= top) break;
+            var solid = y < bottom;
+            if (!solid) {
+                int x = (int) Math.floor(from.getX() + back.getX() * s), z = (int) Math.floor(from.getZ() + back.getZ() * s);
+                var key = WorldSnapshot.key(x >> 4, z >> 4);
+                if (key != lastKey) {
+                    lastKey = key;
+                    loaded = world.isChunkLoaded(x >> 4, z >> 4);
+                    copy = loaded || chunks == null ? null : chunks.any(id, key);
+                }
+                solid = loaded ? !world.getBlockAt(x, y, z).getType().isAir()
+                        : copy != null && !copy.getBlockType(x & 15, y, z & 15).isAir();
+            }
+            if (solid) { last = s; open = 0.0; }
+            else open += 1.0;
+        }
+        return last;
     }
 
     /**
