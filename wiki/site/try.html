@@ -50,13 +50,12 @@ main{padding-bottom:56px}
 .topbar button:disabled{opacity:.3;cursor:default}
 .topbar button:focus-visible,.modes button:focus-visible,.round:focus-visible,.shutter:focus-visible,.thumb:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
 
-/* The picture, always 16:9 underneath; a narrower ratio is the same frame with its sides closed off. */
-.stage{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0b0b0c}
+/* The picture, at its scene's own ratio: always as tall as a 16:9 frame, narrower for a portrait or a square. */
+.stage{position:relative;aspect-ratio:16/9;width:100%;margin:0 auto;border-radius:18px;overflow:hidden;background:#0b0b0c;
+  transition:width .45s cubic-bezier(.65,0,.25,1)}
 .stage .checker{position:absolute;inset:0;background:conic-gradient(#1d1d20 25%,#141416 0 50%,#1d1d20 0 75%,#141416 0) 0 0/22px 22px}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transition:opacity .32s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;transition:opacity .32s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
 .stage canvas.back{opacity:0;transform:scale(1.012)}
-.stage .shade{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.86);transition:width .45s cubic-bezier(.65,0,.25,1);width:var(--side,0%)}
-.stage .shade.l{left:0}.stage .shade.r{right:0}
 .stage .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .stage .flash.on{animation:flash .42s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
@@ -64,9 +63,8 @@ main{padding-bottom:56px}
   border-top-color:var(--yellow);opacity:0;transition:opacity .2s;animation:spin .8s linear infinite}
 .stage.loading .busy{opacity:1}
 @keyframes spin{to{transform:rotate(1turn)}}
-.hud{position:absolute;left:var(--side,0%);right:var(--side,0%);padding:0 14px;display:flex;gap:16px;font:500 11.5px/1 var(--hud);
-  letter-spacing:.07em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;
-  transition:left .45s cubic-bezier(.65,0,.25,1),right .45s cubic-bezier(.65,0,.25,1)}
+.hud{position:absolute;left:0;right:0;padding:0 14px;display:flex;flex-wrap:wrap;gap:6px 16px;font:500 11.5px/1 var(--hud);
+  letter-spacing:.07em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
 .hud.top{top:14px}.hud.foot{bottom:14px}
 .hud span{opacity:.7}.hud b{font-weight:500;margin-left:6px;color:var(--yellow)}
 
@@ -82,11 +80,11 @@ main{padding-bottom:56px}
 .island button:hover{color:var(--glass-ink)}
 .island button[aria-pressed=true]{color:#1a1500}
 .island svg{width:18px;height:18px;flex:none}
-.island .label{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font:500 12px/1 var(--hud);letter-spacing:.05em;
+.island .label{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font:500 12px/1.5 var(--hud);letter-spacing:.05em;
   transition:max-width .36s cubic-bezier(.2,.8,.2,1),opacity .2s,margin .36s}
 .island button[aria-pressed=true] .label{max-width:var(--w);opacity:1;margin-left:8px}
 
-/* The modes: the sky, read across the foot like a camera's modes, the chosen one in yellow and centred. */
+/* The modes: the scenes, read across the foot like a camera's modes, the chosen one in yellow and centred. */
 .modes{position:relative;height:34px;overflow:hidden;margin:4px 0 14px;touch-action:pan-y;
   mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .modes .track{position:absolute;left:50%;top:0;display:flex;gap:26px;transition:transform .45s cubic-bezier(.2,.9,.25,1);will-change:transform}
@@ -122,7 +120,7 @@ main{padding-bottom:56px}
   .notes{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
-  .stage canvas,.stage .shade,.modes .track,.island .glide,.island .label,.hud{transition:none}
+  .stage,.stage canvas,.modes .track,.island .glide,.island .label{transition:none}
   .stage .flash.on,.thumb.pop,.stage .busy{animation:none}
 }
 </style>
@@ -143,16 +141,16 @@ main{padding-bottom:56px}
   <div class="intro">
     <div>
       <h1>Try the camera</h1>
-      <p>A cathedral and its town, photographed on a real server from above and level with the sky, in every
-        combination of sky, style, fog and depth of field. Change a setting and the photo Izomap took with it comes in.</p>
+      <p>A cathedral and its town, photographed on a real server in four scenes and every combination of sky, style,
+        fog and depth of field. Change a setting and the photo Izomap took with it comes in.</p>
     </div>
     <div class="cta"><a class="btn primary" href="wiki/#getting-started">Get started</a><a class="btn" href="wiki/">Read the docs</a></div>
   </div>
 
   <section class="camera" aria-label="Izomap camera">
     <div class="topbar glass" role="toolbar" aria-label="Camera settings">
-      <button type="button" id="view" aria-label="View" title="View">Town</button>
-      <button type="button" id="ratio" aria-label="Aspect ratio">16:9</button>
+      <button type="button" id="sky" title="Sky: a click goes to the next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/></svg><span class="word" id="sky-name"></span></button>
       <button type="button" id="fog" aria-pressed="true" title="Fog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9h11M7 13h13M3 17h12"/><path d="M15 9a3.5 3.5 0 1 1 3.2 3.5"/></svg><span class="word">Fog</span></button>
       <button type="button" id="bodies" aria-pressed="true" title="Sun, moon and stars">
@@ -165,7 +163,6 @@ main{padding-bottom:56px}
       <div class="checker"></div>
       <canvas id="front" width="1024" height="576"></canvas>
       <canvas id="back" class="back" width="1024" height="576" aria-hidden="true"></canvas>
-      <span class="shade l" aria-hidden="true"></span><span class="shade r" aria-hidden="true"></span>
       <span class="flash" id="flash" aria-hidden="true"></span>
       <span class="busy" aria-hidden="true"></span>
       <div class="hud top"><span>Style<b id="r-style"></b></span><span>Sky<b id="r-sky"></b></span><span class="extra">Filter<b id="r-filter"></b></span></div>
@@ -174,7 +171,7 @@ main{padding-bottom:56px}
 
     <div class="filters"><div class="island glass" id="island" role="group" aria-label="Color filter"><span class="glide" aria-hidden="true"></span></div></div>
 
-    <div class="modes" id="modes" role="group" aria-label="Sky"><div class="track" id="track"></div></div>
+    <div class="modes" id="modes" role="group" aria-label="Scene"><div class="track" id="track"></div></div>
 
     <div class="controls">
       <button type="button" class="round" id="style" aria-label="Style">Style<small id="style-name"></small></button>
@@ -184,8 +181,8 @@ main{padding-bottom:56px}
   </section>
 
   <div class="notes">
-    <div><b>Shot on a server</b>Each sky, style, fog and focus setting is a photo the plugin took on the development server, at 1024x576. Nothing is faked here.</div>
-    <div><b>Filters and ratios</b>A filter is the plugin's own table from each map color to its filtered one, applied to the photo. A narrower ratio is the middle of the same frame, as the camera would shoot it.</div>
+    <div><b>Shot on a server</b>Each scene, sky, style, fog and focus setting is a photo the plugin took on the development server. Nothing is faked here.</div>
+    <div><b>Scenes and filters</b>The scenes are the web editor's modes, each at its own ratio: Top straight down, Photo at the default tilt in 16:9, Portrait nearly level in 3:4, Square in 1:1. A filter is the plugin's own table from each map color to its filtered one, applied to the photo.</div>
     <div><b>On a wall</b>In the game the photo is printed onto maps, from a single one to a 16x9 mural, with no resource pack. <a href="wiki/#taking-photos">How to take one</a>.</div>
   </div>
 </main>
@@ -199,11 +196,18 @@ main{padding-bottom:56px}
 
 <script>
 const FOLDER = 'gallery/try/';
-/** Each view is a matrix of its own, named after it; the focus is where its photos with depth of field are sharp. */
-const VIEWS = [['try', 'Town', 240, 'The cathedral and town'], ['skyline', 'Skyline', 90, 'The cathedral against the sky']];
+/**
+ * The scenes, the web editor's modes: each a matrix of its own, named by its prefix, at its own size and ratio;
+ * the focus is where its photos with depth of field are sharp.
+ */
+const SCENES = [
+  {id: 'top', name: 'Top', prefix: 'top', w: 1024, h: 576, ratio: '16:9', focus: 145, text: 'The town from straight above'},
+  {id: 'photo', name: 'Photo', prefix: 'try', w: 1024, h: 576, ratio: '16:9', focus: 240, text: 'The cathedral and town'},
+  {id: 'portrait', name: 'Portrait', prefix: 'portrait', w: 576, h: 768, ratio: '3:4', focus: 230, text: 'A portrait of the cathedral against the sky'},
+  {id: 'square', name: 'Square', prefix: 'square', w: 768, h: 768, ratio: '1:1', focus: 120, text: 'The town'},
+];
 const STYLES = [['sharp', 'Sharp'], ['fast', 'Fast'], ['shader', 'Shader']];
 const SKIES = [['none', 'Transparent'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
-const RATIOS = [['16:9', 16 / 9], ['4:3', 4 / 3], ['1:1', 1]];
 const FILTERS = [['ORIGINAL', 'Original'], ['WARM', 'Warm'], ['COOL', 'Cool'], ['VIVID', 'Vivid'], ['SEPIA', 'Sepia'],
   ['GRAYSCALE', 'Black and white'], ['NOIR', 'Noir']];
 /** The front page's filter icons, so the two islands speak the same language. */
@@ -217,16 +221,17 @@ const ICONS = {
   NOIR: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
 };
 
-const state = {view: 'try', style: 'sharp', sky: 'dusk', bodies: true, fog: true, focus: false, filter: 'ORIGINAL', ratio: 0};
+const state = {scene: 'photo', style: 'sharp', sky: 'dusk', bodies: true, fog: true, focus: false, filter: 'ORIGINAL'};
+const sceneOf = s => SCENES.find(sc => sc.id === s.scene);
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 let front = $('front'), back = $('back');
 let palettes = null, drawn = 0;
 
 /** The file the plugin wrote for a combination; a transparent sky carries neither bodies nor fog. */
-const shot = s => `${s.view}-${s.style}-${s.sky}${s.sky !== 'none' && s.bodies ? '-b' : ''}${s.sky !== 'none' && s.fog ? '-fog' : ''}${s.focus ? '-dof' : ''}`;
+const shot = s => `${sceneOf(s).prefix}-${s.style}-${s.sky}${s.sky !== 'none' && s.bodies ? '-b' : ''}${s.sky !== 'none' && s.fog ? '-fog' : ''}${s.focus ? '-dof' : ''}`;
 /** The same view against no sky, whose holes say which pixels are sky: a filter leaves the sky alone. */
-const maskOf = s => `${s.view}-${s.style}-none${s.focus ? '-dof' : ''}`;
+const maskOf = s => `${sceneOf(s).prefix}-${s.style}-none${s.focus ? '-dof' : ''}`;
 
 const images = new Map();
 function image(name) {
@@ -247,13 +252,14 @@ async function frame(s) {
   if (pixels.has(key)) return pixels.get(key);
   const work = (async () => {
     const [photo, mask] = await Promise.all([image(shot(s)), s.filter === 'ORIGINAL' ? null : image(maskOf(s))]);
-    const canvas = new OffscreenCanvas(1024, 576), ctx = canvas.getContext('2d', {willReadFrequently: true});
+    const {w, h} = sceneOf(s);
+    const canvas = new OffscreenCanvas(w, h), ctx = canvas.getContext('2d', {willReadFrequently: true});
     ctx.drawImage(photo, 0, 0);
     if (mask) {
-      const table = palettes[s.filter], data = ctx.getImageData(0, 0, 1024, 576);
-      const m = new OffscreenCanvas(1024, 576).getContext('2d', {willReadFrequently: true});
+      const table = palettes[s.filter], data = ctx.getImageData(0, 0, w, h);
+      const m = new OffscreenCanvas(w, h).getContext('2d', {willReadFrequently: true});
       m.drawImage(mask, 0, 0);
-      const sky = m.getImageData(0, 0, 1024, 576).data, d = data.data;
+      const sky = m.getImageData(0, 0, w, h).data, d = data.data;
       const hex = n => n.toString(16).padStart(6, '0');
       for (let i = 0; i < d.length; i += 4) {
         if (sky[i + 3] === 0 || d[i + 3] === 0) continue;
@@ -278,8 +284,13 @@ async function show() {
   try { picture = await frame({...state}); } catch (failed) { stage.classList.remove('loading'); return; }
   if (ticket !== drawn) return;
   stage.classList.remove('loading');
+  const {w, h} = sceneOf(state);
+  // Always as tall as a 16:9 frame of the same width, so changing scenes keeps the controls where they were.
+  stage.style.aspectRatio = `${w} / ${h}`;
+  stage.style.width = `min(100%, ${(900 / 16) * (w / h)}%)`;
+  if (back.width !== w || back.height !== h) { back.width = w; back.height = h; }
   const ctx = back.getContext('2d');
-  ctx.clearRect(0, 0, 1024, 576);
+  ctx.clearRect(0, 0, w, h);
   ctx.drawImage(picture, 0, 0);
   back.classList.remove('back');
   front.classList.add('back');
@@ -293,9 +304,8 @@ async function show() {
 }
 
 const label = (list, id) => list.find(([key]) => key === id)[1];
-const view = () => VIEWS.find(([key]) => key === state.view);
 function describe() {
-  return `${view()[3]} in the ${label(SKIES, state.sky).toLowerCase()} sky, ${label(STYLES, state.style)} style, `
+  return `${sceneOf(state).text} in the ${label(SKIES, state.sky).toLowerCase()} sky, ${label(STYLES, state.style)} style, `
     + `${label(FILTERS, state.filter)} filter${state.fog && state.sky !== 'none' ? ', with fog' : ''}${state.focus ? ', with depth of field' : ''}`;
 }
 function readout() {
@@ -303,8 +313,8 @@ function readout() {
   $('r-sky').textContent = label(SKIES, state.sky);
   $('r-filter').textContent = label(FILTERS, state.filter);
   $('r-fog').textContent = state.sky === 'none' ? 'None' : state.fog ? 'On' : 'Off';
-  $('r-focus').textContent = state.focus ? `${view()[2]} blocks` : 'Off';
-  $('r-ratio').textContent = RATIOS[state.ratio][0];
+  $('r-focus').textContent = state.focus ? `${sceneOf(state).focus} blocks` : 'Off';
+  $('r-ratio').textContent = sceneOf(state).ratio;
 }
 
 /** What is one click away, fetched while the player looks at this one. */
@@ -314,7 +324,7 @@ function warm() {
   image(shot({...state, fog: !state.fog}));
   image(shot({...state, focus: !state.focus}));
   image(shot({...state, bodies: !state.bodies}));
-  for (const [key] of VIEWS) image(shot({...state, view: key}));
+  for (const sc of SCENES) image(shot({...state, scene: sc.id}));
 }
 
 function set(change) {
@@ -324,7 +334,7 @@ function set(change) {
   $('focus').setAttribute('aria-pressed', String(state.focus));
   $('fog').disabled = $('bodies').disabled = state.sky === 'none';
   $('style-name').textContent = label(STYLES, state.style);
-  $('view').textContent = view()[1];
+  $('sky-name').textContent = label(SKIES, state.sky);
   show();
 }
 
@@ -332,35 +342,28 @@ function set(change) {
 $('fog').onclick = () => set({fog: !state.fog});
 $('bodies').onclick = () => set({bodies: !state.bodies});
 $('focus').onclick = () => set({focus: !state.focus});
-$('view').onclick = () => {
-  const i = VIEWS.findIndex(([key]) => key === state.view);
-  set({view: VIEWS[(i + 1) % VIEWS.length][0]});
-};
-$('ratio').onclick = () => {
-  state.ratio = (state.ratio + 1) % RATIOS.length;
-  const [name, value] = RATIOS[state.ratio];
-  $('ratio').textContent = name;
-  stage.style.setProperty('--side', `${((1 - value / (16 / 9)) / 2) * 100}%`);
-  readout();
+$('sky').onclick = () => {
+  const i = SKIES.findIndex(([key]) => key === state.sky);
+  set({sky: SKIES[(i + 1) % SKIES.length][0]});
 };
 $('style').onclick = () => {
   const i = STYLES.findIndex(([key]) => key === state.style);
   set({style: STYLES[(i + 1) % STYLES.length][0]});
 };
 
-/* The modes. */
+/* The modes: the scenes. */
 const track = $('track');
-track.innerHTML = SKIES.map(([key, name]) => `<button type="button" data-sky="${key}" aria-pressed="${key === state.sky}">${name}</button>`).join('');
-const skyButtons = [...track.querySelectorAll('button')];
+track.innerHTML = SCENES.map(sc => `<button type="button" data-scene="${sc.id}" aria-pressed="${sc.id === state.scene}" title="${sc.text}, ${sc.ratio}">${sc.name}</button>`).join('');
+const sceneButtons = [...track.querySelectorAll('button')];
 function centre() {
-  const on = skyButtons.find(b => b.dataset.sky === state.sky);
+  const on = sceneButtons.find(b => b.dataset.scene === state.scene);
   track.style.transform = `translateX(${-(on.offsetLeft + on.offsetWidth / 2)}px)`;
-  skyButtons.forEach(b => b.setAttribute('aria-pressed', String(b === on)));
+  sceneButtons.forEach(b => b.setAttribute('aria-pressed', String(b === on)));
 }
-skyButtons.forEach(b => b.onclick = () => { set({sky: b.dataset.sky}); centre(); });
+sceneButtons.forEach(b => b.onclick = () => { set({scene: b.dataset.scene}); centre(); });
 const step = by => {
-  const i = SKIES.findIndex(([key]) => key === state.sky), next = SKIES[Math.max(0, Math.min(SKIES.length - 1, i + by))][0];
-  if (next !== state.sky) { set({sky: next}); centre(); }
+  const i = SCENES.findIndex(sc => sc.id === state.scene), next = SCENES[Math.max(0, Math.min(SCENES.length - 1, i + by))].id;
+  if (next !== state.scene) { set({scene: next}); centre(); }
 };
 /* A swipe across the modes moves one, as on a phone; the arrow keys do the same from the keyboard. */
 let swipe = null;
@@ -407,10 +410,7 @@ $('shutter').onclick = () => {
   flash.classList.remove('on');
   void flash.offsetWidth;
   flash.classList.add('on');
-  const value = RATIOS[state.ratio][1], width = Math.round(576 * value), out = document.createElement('canvas');
-  out.width = width; out.height = 576;
-  out.getContext('2d').drawImage(front, (1024 - width) / 2, 0, width, 576, 0, 0, width, 576);
-  last = {url: out.toDataURL('image/png'), name: `izomap-${shot(state).replace(/^try-/, '')}-${state.filter.toLowerCase()}.png`};
+  last = {url: front.toDataURL('image/png'), name: `izomap-${state.scene}${shot(state).slice(sceneOf(state).prefix.length)}-${state.filter.toLowerCase()}.png`};
   const thumb = $('thumb');
   thumb.style.backgroundImage = `url(${last.url})`;
   thumb.disabled = false;

@@ -4,7 +4,8 @@
 #
 # The server's config.yml had settings.max-capture-area: 2048, settings.render-threads: 8 and
 # photo.shading.sun-shadow, ambient-occlusion and block-light on. Everything else at its default,
-# except fog: photo.fog.enabled is on for the fog shot only.
+# except fog: photo.fog.enabled is on for the fog shot only. The textures-* shots were taken with
+# photo.textures.enabled on, the client jar of the server's version (26.3).
 shots:
   hero-dusk: {x: -65.02, y: 157.42, z: -87.60, yaw: -106.41, pitch: 3.0, zoom: 0.3149, grid: 16x9, sky: DUSK, filter: VIVID}
   fog: {x: -65.02, y: 157.42, z: -87.60, yaw: -106.41, pitch: 3.0, zoom: 0.3149, grid: 16x9, sky: DUSK, filter: VIVID}
@@ -14,6 +15,9 @@ shots:
   cherry-village: {x: 48.72, y: 133.09, z: -23.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 8x5, sky: DAY}
   towers-focus-2: {x: 100.96, y: 143.29, z: -160.96, yaw: 45, pitch: 32, zoom: 0.7, grid: 8x5, sky: DAY, focus: 80}
   lakes: {x: -155.42, y: 134.71, z: -244.58, yaw: 45, pitch: 40, zoom: 0.42, grid: 8x5, sky: DAY}
+  textures: {x: 48.72, y: 133.09, z: -23.72, yaw: 45, pitch: 35, zoom: 1.6, grid: 8x5, sky: DAY, textures: true}
+  textures-flat: {x: 48.72, y: 133.09, z: -23.72, yaw: 45, pitch: 35, zoom: 1.6, grid: 8x5, sky: DAY}
+  textures-cathedral: {x: -65.02, y: 157.42, z: -87.60, yaw: -106.41, pitch: 3.0, zoom: 0.3149, grid: 8x5, sky: DUSK, textures: true}
   filter-original: {x: -126.28, y: 129.09, z: -263.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 4x3, sky: DAY, filter: ORIGINAL}
   filter-warm: {x: -126.28, y: 129.09, z: -263.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 4x3, sky: DAY, filter: WARM}
   filter-cool: {x: -126.28, y: 129.09, z: -263.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 4x3, sky: DAY, filter: COOL}
@@ -21,8 +25,11 @@ shots:
   filter-sepia: {x: -126.28, y: 129.09, z: -263.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 4x3, sky: DAY, filter: SEPIA}
   filter-vivid: {x: -126.28, y: 129.09, z: -263.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 4x3, sky: DAY, filter: VIVID}
   filter-noir: {x: -126.28, y: 129.09, z: -263.72, yaw: 45, pitch: 35, zoom: 0.6, grid: 4x3, sky: DAY, filter: NOIR}
-  # The try-it page: /izodev try <view> shoots a view in every combination (wiki/gallery/try/).
-  # "try" is the town from above; "skyline" looks level at the cathedral, the sun set where
-  # the frame holds it, so the sun and the moon are in the photo.
+  # The try-it page: /izodev try <view> shoots a view in every combination (wiki/gallery/try/). Its
+  # four scenes are the web editor's modes: top (straight down), try (Photo: the town at the default
+  # tilt), portrait (the cathedral nearly level, 3:4, the sun set where the frame holds it) and
+  # square (the town, 1:1). Each focus is where the middle of its frame meets the ground.
+  top: {x: 60, y: 220, z: -130, yaw: 0, pitch: 90, zoom: 0.25, size: 1024x576, filter: ORIGINAL, fog-start: 100, fog-end: 400, focus: 145}
   try: {x: -65.02, y: 157.42, z: -87.60, yaw: -106.41, pitch: 6, zoom: 0.36, size: 1024x576, filter: ORIGINAL, fog-start: 250, fog-end: 1400, focus: 240}
-  skyline: {x: -65.02, y: 170, z: -87.60, yaw: -106.41, pitch: 3, zoom: 0.7, size: 1024x576, filter: ORIGINAL, sun-yaw: 110, sun-pitch: 28, fog-start: 250, fog-end: 1400, focus: 90}
+  portrait: {x: -68.8, y: 172, z: -100.4, yaw: -106.41, pitch: 3, zoom: 0.62, size: 576x768, filter: ORIGINAL, sun-yaw: 110, sun-pitch: 28, fog-start: 250, fog-end: 1400, focus: 230}
+  square: {x: -6.28, y: 138.09, z: -123.72, yaw: 45, pitch: 35, zoom: 0.42, size: 768x768, filter: ORIGINAL, fog-start: 150, fog-end: 600, focus: 120}

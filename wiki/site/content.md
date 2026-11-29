@@ -120,11 +120,14 @@ Every picture on this page is a photo Izomap took, at the size it took it.
 
 ::: gallery
 picture: gallery/dawn.png | Dawn over the town, the sun drawn where the shadows fall from | 8x5 maps, dawn, pitch 3°
-picture: gallery/night.png | The same view at night, under stars fixed to the sky | 8x5 maps, night, pitch 3°
+picture: gallery/night.png | The same view at night, under the moon and stars fixed to the sky | 8x5 maps, night, pitch 3°
 picture: gallery/town.png | Isometric, with sun shadows, ambient occlusion and block light | 8x5 maps, day, pitch 35°
 picture: gallery/village.png | Water shaded by its depth, flowers in their own colors | 8x5 maps, day, pitch 35°
 picture: gallery/focus.png | Depth of field, focused on the hilltop houses | 8x5 maps, day, focus 80
 picture: gallery/water.png | Lakes and a river: the shoreline draws itself | 8x5 maps, day, pitch 40°
+picture: gallery/textures.png | Block textures: grass blades, cobblestone, planks and copper, still in map colors | 8x5 maps, day, zoom 1.6, textures
+picture: gallery/textures-flat.png | The same view in one map color per block | 8x5 maps, day, zoom 1.6
+picture: gallery/textures-cathedral.png | The cathedral at dusk with block textures, its stone told apart | 8x5 maps, dusk, pitch 3°, textures
 :::
 
 ## Color filters {#filters}
