@@ -226,12 +226,18 @@ public final class DevShots {
         plugin.getLogger().info("dev: " + names.size() + " try shots to take");
         if (names.isEmpty()) return Command.SINGLE_SUCCESS;
 
+        // Shots that differ only in fog and focus share their walk: those run after it.
+        var groups = new java.util.LinkedHashMap<String, List<String>>();
+        for (var id : names)
+            groups.computeIfAbsent(id.replace("-fog", "").replace("-dof", ""), key -> new ArrayList<>()).add(id);
+        plugin.getLogger().info("dev: " + groups.size() + " walks");
+
         // The first fills the cache alone; the rest render side by side from it.
         var cache = ChunkCache.keeping();
-        var queue = new java.util.ArrayDeque<>(names);
+        var queue = new java.util.ArrayDeque<>(groups.values());
         var started = System.nanoTime();
         var first = queue.poll();
-        shoot(first, matrix.getConfigurationSection("shots." + first), cache).whenComplete((ignored, failure) ->
+        shootGroup(matrix, first, cache).whenComplete((ignored, failure) ->
                 plugin.runOnMain(() -> {
                     for (var lane = 0; lane < PARALLEL_SHOTS; lane++)
                         lane(matrix, queue, cache, started);
@@ -246,16 +252,17 @@ public final class DevShots {
      */
     private static final int PARALLEL_SHOTS = 3;
 
-    private void lane(YamlConfiguration matrix, java.util.ArrayDeque<String> queue, ChunkCache cache, long started) {
-        var name = queue.poll();
-        if (name == null) {
+    private void lane(YamlConfiguration matrix, java.util.ArrayDeque<List<String>> queue, ChunkCache cache,
+                      long started) {
+        var group = queue.poll();
+        if (group == null) {
             plugin.getLogger().info(String.format(Locale.ROOT, "dev: try lane done after %.0f s",
                     (System.nanoTime() - started) / 1e9));
             return;
         }
-        shoot(name, matrix.getConfigurationSection("shots." + name), cache).whenComplete((ignored, failure) -> {
+        shootGroup(matrix, group, cache).whenComplete((ignored, failure) -> {
             if (failure != null)
-                plugin.getLogger().warning("dev: " + name + " failed: " + failure.getMessage());
+                plugin.getLogger().warning("dev: " + group + " failed: " + failure.getMessage());
             plugin.runOnMain(() -> lane(matrix, queue, cache, started));
         });
     }
@@ -280,6 +287,32 @@ public final class DevShots {
                 plugin.getLogger().warning("dev: " + name + " failed: " + failure.getMessage());
             plugin.runOnMain(() -> chain(file, names, index + 1));
         });
+    }
+
+    /**
+     * Shots of one view that differ only in fog and focus, from one walk.
+     */
+    private CompletableFuture<?> shootGroup(YamlConfiguration matrix, List<String> names, ChunkCache cache) {
+        var sections = names.stream().map(name -> matrix.getConfigurationSection("shots." + name)).toList();
+        var specs = sections.stream().map(shot -> specOf(shot, (float) shot.getDouble("yaw", 45.0))).toList();
+        if (specs.contains(null))
+            return CompletableFuture.failedFuture(new IllegalArgumentException("world is not loaded"));
+
+        var size = sections.getFirst().getString("size");
+        var grid = sections.getFirst().getString("grid", "4x2").split("x");
+        var width = size != null ? Integer.parseInt(size.split("x")[0]) : Integer.parseInt(grid[0]) * 128;
+        var height = size != null ? Integer.parseInt(size.split("x")[1]) : Integer.parseInt(grid[1]) * 128;
+
+        var started = System.nanoTime();
+        return plugin.render().captureVariants(specs.getFirst(), specs, width, height, cache)
+                .thenCompose(results -> {
+                    var writes = new ArrayList<CompletableFuture<?>>();
+                    for (var i = 0; i < results.size(); i++)
+                        writes.add(exporter.write(results.get(i), names.get(i), names.get(i)));
+                    return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+                })
+                .thenAccept(ignored -> plugin.getLogger().info("dev: " + String.join(", ", names) + " ("
+                        + width + "x" + height + ", " + (System.nanoTime() - started) / 1_000_000 + " ms)"));
     }
 
     private CompletableFuture<?> shoot(String name, ConfigurationSection shot) {

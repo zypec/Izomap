@@ -1325,9 +1325,14 @@ publishes it to <https://zypec.github.io/izomap/>.
   run.
   The matrix renders fast because every shot is the same view: one `ChunkCache.keeping()` (copies
   never expire, every capture waits for all of its chunks, unlike the preview's) is filled by the
-  first shot and read by the rest, three at a time, with `render-threads` at the core count. On an
-  11-core M3 Pro that took 79 shots in 293 s against about 20 s a shot one by one; a stopped run
-  resumes, keeping the shots already on disk.
+  first shot and read by the rest, three at a time, with `render-threads` at the core count. The
+  pool is then full (about 950% CPU on 11 cores), so more lanes would not help; what does is not
+  walking twice. Fog, the shader and focus run after the walk (`RenderService#captureVariants`), so
+  the shots of one style, sky and bodies setting share one walk: 27 walks for 102 shots. On an
+  11-core M3 Pro on battery that took 282 s against 846 s with a walk per shot, and the day and
+  no-sky shots came out byte for byte the same (dawn, dusk and night differ by a few dozen pixels
+  between any two runs, one by one too: block light in the world moves). A stopped run resumes,
+  keeping the shots already on disk.
 - **The name is one face everywhere** (`accent.css`, `fonts/`): Helvetica Neue Bold through `local()`
   where the device has it (Apple's), else TeX Gyre Heros Bold, a free Helvetica, subset to Basic
   Latin (10 KB) and renamed "Izomap Wordmark" as its GUST license asks of a derived font. Windows

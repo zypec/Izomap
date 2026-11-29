@@ -510,16 +510,33 @@ public final class RenderService {
         var cz = (int) Math.floor(spec.z()) >> 4;
         if (!world.isChunkLoaded(cx, cz))
             return world.getChunkAtAsync(cx, cz, false)
-                    .thenCompose(chunk -> captureLoaded(world, spec, widthPx, heightPx, progress,
-                            cancellation, cache, scene));
+                    .thenCompose(chunk -> captureLoaded(world, spec, List.of(spec), widthPx, heightPx, progress,
+                            cancellation, cache, scene))
+                    .thenApply(List::getFirst);
 
-        return captureLoaded(world, spec, widthPx, heightPx, progress, cancellation, cache, scene);
+        return captureLoaded(world, spec, List.of(spec), widthPx, heightPx, progress, cancellation, cache, scene)
+                .thenApply(List::getFirst);
+    }
+
+    /**
+     * One walk of {@code spec}, finished once per variant: the variants differ from it
+     * only in what runs after the walk (fog, the shader, focus), so a set of photos of
+     * one view pays for its rays once. The camera's chunk must be loaded.
+     */
+    public CompletableFuture<List<RenderResult>> captureVariants(CaptureSpec spec, List<CaptureSpec> variants,
+                                                                 int widthPx, int heightPx, ChunkCache cache) {
+        var world = spec.worldId() != null ? plugin.getServer().getWorld(spec.worldId()) : null;
+        if (world == null)
+            return CompletableFuture.failedFuture(new IllegalStateException("Camera world is not loaded."));
+
+        return captureLoaded(world, spec, variants, widthPx, heightPx, null, null, cache, null);
     }
 
     /**
      * The capture once the camera's own chunk has been loaded, or found missing.
      */
-    private CompletableFuture<RenderResult> captureLoaded(World world, CaptureSpec spec, int widthPx, int heightPx,
+    private CompletableFuture<List<RenderResult>> captureLoaded(World world, CaptureSpec spec,
+                                                          List<CaptureSpec> variants, int widthPx, int heightPx,
                                                           CaptureProgress progress,
                                                           RenderCancellation cancellation, ChunkCache cache,
                                                           Consumer<SceneDepth> scene) {
@@ -594,8 +611,6 @@ public final class RenderService {
                 renderHeight, converter,
                 SkyBodies.of(spec.sky(), geometry, toSun.getX(), toSun.getY(), toSun.getZ(), converter));
         var pipeline = ColorPipeline.of(spec.colorFilter(), converter, tints);
-        var focus = spec.focus();
-        var fog = spec.fog();
         var supersampling = spec.supersampling();
         var threads = plugin.config().renderThreads();
         var executor = workers(threads);
@@ -614,35 +629,41 @@ public final class RenderService {
                 spec.shading().readsLight(), tints.enabled(), cancellation, cache).thenCompose(snapshot -> {
             var capturedAt = System.nanoTime();
             if (cancellation != null) cancellation.walking(true);
-            CompletableFuture<RenderResult> future = new CompletableFuture<>();
+            CompletableFuture<List<RenderResult>> future = new CompletableFuture<>();
             plugin.getServer().getAsyncScheduler().runNow(plugin, task -> {
                 try {
-                    var result = walker.render(
+                    var needsDepth = scene != null;
+                    for (var variant : variants)
+                        needsDepth |= variant.focus().draws() || variant.fog().draws() || variant.shader().haze() > 0.0;
+                    var walked = walker.render(
                             snapshot, geometry, pipeline, sky, shading, water, tints, supersampling,
-                            focus.draws() || fog.draws() || spec.shader().haze() > 0.0 || scene != null,
-                            progress, cancellation,
+                            needsDepth, progress, cancellation,
                             executor, threads);
                     if (cancellation != null) cancellation.check();
                     if (scene != null)
-                        scene.accept(SceneDepth.of(result.depth(), result.width(), result.height()));
-                    // Before the blur, so a defocused far hill is soft and hazy at once
-                    // rather than a sharp line of fog drawn over a blur.
-                    result = FogPass.apply(result, fog, sky, converter, executor, threads);
-                    if (cancellation != null) cancellation.check();
-                    // Before the blur too: a shader grades and glows the scene, then the
-                    // lens softens what is out of focus.
-                    result = ShaderPass.apply(result, spec.shader(), sky, captureArea, converter, executor, threads);
-                    if (cancellation != null) cancellation.check();
-                    // Before the scale-up, where the depth buffer still lines up with the
-                    // pixels. The radius is a ratio of image height, so a FAST render
-                    // blurs a smaller image by a smaller radius and the scale-up puts
-                    // both back; applying it afterwards would mean stretching the depth.
-                    result = FocusPass.apply(result, focus, spanHeight, converter, executor, threads);
-                    result = StylePass.upscale(result, widthPx, heightPx, converter);
+                        scene.accept(SceneDepth.of(walked.depth(), walked.width(), walked.height()));
+                    var results = new ArrayList<RenderResult>(variants.size());
+                    for (var variant : variants) {
+                        var result = walked;
+                        // Before the blur, so a defocused far hill is soft and hazy at once
+                        // rather than a sharp line of fog drawn over a blur.
+                        result = FogPass.apply(result, variant.fog(), sky, converter, executor, threads);
+                        if (cancellation != null) cancellation.check();
+                        // Before the blur too: a shader grades and glows the scene, then the
+                        // lens softens what is out of focus.
+                        result = ShaderPass.apply(result, variant.shader(), sky, captureArea, converter, executor, threads);
+                        if (cancellation != null) cancellation.check();
+                        // Before the scale-up, where the depth buffer still lines up with the
+                        // pixels. The radius is a ratio of image height, so a FAST render
+                        // blurs a smaller image by a smaller radius and the scale-up puts
+                        // both back; applying it afterwards would mean stretching the depth.
+                        result = FocusPass.apply(result, variant.focus(), spanHeight, converter, executor, threads);
+                        results.add(StylePass.upscale(result, widthPx, heightPx, converter));
+                    }
                     if (timing) {
                         logTiming(geometry, snapshot, supersampling, requestedAt, capturedAt, System.nanoTime());
                     }
-                    future.complete(result);
+                    future.complete(results);
                 } catch (Throwable throwable) {
                     future.completeExceptionally(throwable);
                 }
