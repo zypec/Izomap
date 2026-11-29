@@ -63,7 +63,7 @@ camera and no player:
 izodev shots            # every view in the file, one after another
 izodev shot <name>      # one view
 izodev clicks <name> <n> # n preview-size renders, four a second, turning a step each, timed
-izodev try <name>       # the view in every combination the site's try-it page offers (try-*.png)
+izodev try <name>       # the view in every combination the site's try-it page offers (<name>-*.png)
 izodev palettes         # exports/filters.json: what each filter turns every map color into
 ```
 

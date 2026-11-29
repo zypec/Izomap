@@ -143,14 +143,15 @@ main{padding-bottom:56px}
   <div class="intro">
     <div>
       <h1>Try the camera</h1>
-      <p>A cathedral and its town, photographed on a real server in every combination of sky, style, fog and depth
-        of field. Change a setting and the photo Izomap took with it comes in.</p>
+      <p>A cathedral and its town, photographed on a real server from above and level with the sky, in every
+        combination of sky, style, fog and depth of field. Change a setting and the photo Izomap took with it comes in.</p>
     </div>
     <div class="cta"><a class="btn primary" href="wiki/#getting-started">Get started</a><a class="btn" href="wiki/">Read the docs</a></div>
   </div>
 
   <section class="camera" aria-label="Izomap camera">
     <div class="topbar glass" role="toolbar" aria-label="Camera settings">
+      <button type="button" id="view" aria-label="View" title="View">Town</button>
       <button type="button" id="ratio" aria-label="Aspect ratio">16:9</button>
       <button type="button" id="fog" aria-pressed="true" title="Fog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9h11M7 13h13M3 17h12"/><path d="M15 9a3.5 3.5 0 1 1 3.2 3.5"/></svg><span class="word">Fog</span></button>
@@ -198,6 +199,8 @@ main{padding-bottom:56px}
 
 <script>
 const FOLDER = 'gallery/try/';
+/** Each view is a matrix of its own, named after it; the focus is where its photos with depth of field are sharp. */
+const VIEWS = [['try', 'Town', 240, 'The cathedral and town'], ['skyline', 'Skyline', 90, 'The cathedral against the sky']];
 const STYLES = [['sharp', 'Sharp'], ['fast', 'Fast'], ['shader', 'Shader']];
 const SKIES = [['none', 'Transparent'], ['dawn', 'Dawn'], ['day', 'Day'], ['dusk', 'Dusk'], ['night', 'Night']];
 const RATIOS = [['16:9', 16 / 9], ['4:3', 4 / 3], ['1:1', 1]];
@@ -214,16 +217,16 @@ const ICONS = {
   NOIR: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
 };
 
-const state = {style: 'sharp', sky: 'dusk', bodies: true, fog: true, focus: false, filter: 'ORIGINAL', ratio: 0};
+const state = {view: 'try', style: 'sharp', sky: 'dusk', bodies: true, fog: true, focus: false, filter: 'ORIGINAL', ratio: 0};
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 let front = $('front'), back = $('back');
 let palettes = null, drawn = 0;
 
 /** The file the plugin wrote for a combination; a transparent sky carries neither bodies nor fog. */
-const shot = s => `try-${s.style}-${s.sky}${s.sky !== 'none' && s.bodies ? '-b' : ''}${s.sky !== 'none' && s.fog ? '-fog' : ''}${s.focus ? '-dof' : ''}`;
+const shot = s => `${s.view}-${s.style}-${s.sky}${s.sky !== 'none' && s.bodies ? '-b' : ''}${s.sky !== 'none' && s.fog ? '-fog' : ''}${s.focus ? '-dof' : ''}`;
 /** The same view against no sky, whose holes say which pixels are sky: a filter leaves the sky alone. */
-const maskOf = s => `try-${s.style}-none${s.focus ? '-dof' : ''}`;
+const maskOf = s => `${s.view}-${s.style}-none${s.focus ? '-dof' : ''}`;
 
 const images = new Map();
 function image(name) {
@@ -290,8 +293,9 @@ async function show() {
 }
 
 const label = (list, id) => list.find(([key]) => key === id)[1];
+const view = () => VIEWS.find(([key]) => key === state.view);
 function describe() {
-  return `The cathedral and town in the ${label(SKIES, state.sky).toLowerCase()} sky, ${label(STYLES, state.style)} style, `
+  return `${view()[3]} in the ${label(SKIES, state.sky).toLowerCase()} sky, ${label(STYLES, state.style)} style, `
     + `${label(FILTERS, state.filter)} filter${state.fog && state.sky !== 'none' ? ', with fog' : ''}${state.focus ? ', with depth of field' : ''}`;
 }
 function readout() {
@@ -299,7 +303,7 @@ function readout() {
   $('r-sky').textContent = label(SKIES, state.sky);
   $('r-filter').textContent = label(FILTERS, state.filter);
   $('r-fog').textContent = state.sky === 'none' ? 'None' : state.fog ? 'On' : 'Off';
-  $('r-focus').textContent = state.focus ? '240 blocks' : 'Off';
+  $('r-focus').textContent = state.focus ? `${view()[2]} blocks` : 'Off';
   $('r-ratio').textContent = RATIOS[state.ratio][0];
 }
 
@@ -310,6 +314,7 @@ function warm() {
   image(shot({...state, fog: !state.fog}));
   image(shot({...state, focus: !state.focus}));
   image(shot({...state, bodies: !state.bodies}));
+  for (const [key] of VIEWS) image(shot({...state, view: key}));
 }
 
 function set(change) {
@@ -319,6 +324,7 @@ function set(change) {
   $('focus').setAttribute('aria-pressed', String(state.focus));
   $('fog').disabled = $('bodies').disabled = state.sky === 'none';
   $('style-name').textContent = label(STYLES, state.style);
+  $('view').textContent = view()[1];
   show();
 }
 
@@ -326,6 +332,10 @@ function set(change) {
 $('fog').onclick = () => set({fog: !state.fog});
 $('bodies').onclick = () => set({bodies: !state.bodies});
 $('focus').onclick = () => set({focus: !state.focus});
+$('view').onclick = () => {
+  const i = VIEWS.findIndex(([key]) => key === state.view);
+  set({view: VIEWS[(i + 1) % VIEWS.length][0]});
+};
 $('ratio').onclick = () => {
   state.ratio = (state.ratio + 1) % RATIOS.length;
   const [name, value] = RATIOS[state.ratio];
@@ -400,7 +410,7 @@ $('shutter').onclick = () => {
   const value = RATIOS[state.ratio][1], width = Math.round(576 * value), out = document.createElement('canvas');
   out.width = width; out.height = 576;
   out.getContext('2d').drawImage(front, (1024 - width) / 2, 0, width, 576, 0, 0, width, 576);
-  last = {url: out.toDataURL('image/png'), name: `izomap-${shot(state).slice(4)}-${state.filter.toLowerCase()}.png`};
+  last = {url: out.toDataURL('image/png'), name: `izomap-${shot(state).replace(/^try-/, '')}-${state.filter.toLowerCase()}.png`};
   const thumb = $('thumb');
   thumb.style.backgroundImage = `url(${last.url})`;
   thumb.disabled = false;

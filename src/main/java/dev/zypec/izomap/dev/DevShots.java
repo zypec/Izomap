@@ -180,9 +180,9 @@ public final class DevShots {
 
     /**
      * Shoots a view in every combination the site's try-it page offers: each style, each
-     * sky with and without its bodies, fog and depth of field on and off. Named
-     * {@code try-<style>-<sky>[-b][-fog][-dof]}; a transparent sky takes neither bodies
-     * nor fog. Filters and ratios are left to the page.
+     * sky with and without its bodies, fog and depth of field on and off. Named after the
+     * view, {@code <view>-<style>-<sky>[-b][-fog][-dof]}; a transparent sky takes neither
+     * bodies nor fog. Filters and ratios are left to the page.
      */
     private int tryMatrix(CommandContext<CommandSourceStack> ctx) {
         var name = StringArgumentType.getString(ctx, "name");
@@ -200,7 +200,7 @@ public final class DevShots {
                 for (var bodies : drawn ? List.of(false, true) : List.of(false)) {
                     for (var fog : drawn ? List.of(false, true) : List.of(false)) {
                         for (var focus : List.of(false, true)) {
-                            var id = "try-" + style.toLowerCase(Locale.ROOT) + "-" + sky.toLowerCase(Locale.ROOT)
+                            var id = name + "-" + style.toLowerCase(Locale.ROOT) + "-" + sky.toLowerCase(Locale.ROOT)
                                      + (bodies ? "-b" : "") + (fog ? "-fog" : "") + (focus ? "-dof" : "");
                             var shot = matrix.createSection("shots." + id);
                             for (var key : base.getKeys(false))
