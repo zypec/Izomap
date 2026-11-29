@@ -10,9 +10,11 @@ import java.util.Map;
  * that color and the byte the map format stores.
  *
  * <p>The palette is every {@link MapBaseColor} in its four brightness variants;
- * {@link MapBaseColor#NONE} is excluded because it is transparent. Distance uses the
- * same weighted "redmean" formula as Bukkit's {@code MapPalette}, so the result
- * matches the game's own mapping.</p>
+ * {@link MapBaseColor#NONE} is excluded because it is transparent. Distance is
+ * Euclidean in OKLab, a perceptual space: over an RGB grid it lands closer to the
+ * true color by CIEDE2000 than the weighted RGB "redmean" of Bukkit's
+ * {@code MapPalette}, mostly by keeping lightness, so a fog or a blur no longer
+ * trades a gray for a saturated violet of the same RGB distance.</p>
  *
  * <p>Every pixel a render produces is already a palette entry (see
  * {@link IsometricRenderer}), so {@link #packedId(int)} is an exact reverse lookup
@@ -30,6 +32,16 @@ public final class MapColorConverter {
     private static final int[] PALETTE;
 
     /**
+     * {@link #PALETTE} in OKLab: L, a, b per entry.
+     */
+    private static final float[] PALETTE_LAB;
+
+    /**
+     * sRGB channel byte to linear light.
+     */
+    private static final float[] LINEAR = new float[256];
+
+    /**
      * 0xRRGGBB of a palette entry to its map byte.
      */
     private static final Map<Integer, Byte> ID_BY_RGB = new HashMap<>();
@@ -40,6 +52,11 @@ public final class MapColorConverter {
     private static final int[] ARGB_BY_ID = new int[256];
 
     static {
+        for (var i = 0; i < 256; i++) {
+            var c = i / 255.0;
+            LINEAR[i] = (float) (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+        }
+
         var bases = MapBaseColor.values();
         var shades = Shade.values();
         var palette = new int[(bases.length - 1) * shades.length];
@@ -59,6 +76,13 @@ public final class MapColorConverter {
             }
         }
         PALETTE = palette;
+
+        PALETTE_LAB = new float[palette.length * 3];
+        var lab = new float[3];
+        for (var i = 0; i < palette.length; i++) {
+            oklab(palette[i], lab);
+            System.arraycopy(lab, 0, PALETTE_LAB, i * 3, 3);
+        }
     }
 
     /**
@@ -89,42 +113,39 @@ public final class MapColorConverter {
      * Maps a 0xRRGGBB color to the closest palette entry.
      */
     public int snap(int rgb) {
-        var r = (rgb >> 16) & 0xFF;
-        var g = (rgb >> 8) & 0xFF;
-        var b = rgb & 0xFF;
+        var lab = new float[3];
+        oklab(rgb, lab);
+        var l = lab[0];
+        var a = lab[1];
+        var b = lab[2];
 
-        var best = PALETTE[0];
-        var bestDistance = Long.MAX_VALUE;
-        for (var candidate : PALETTE) {
-            var distance = distance(r, g, b, candidate);
+        var best = 0;
+        var bestDistance = Float.MAX_VALUE;
+        for (var i = 0; i < PALETTE.length; i++) {
+            var dl = l - PALETTE_LAB[i * 3];
+            var da = a - PALETTE_LAB[i * 3 + 1];
+            var db = b - PALETTE_LAB[i * 3 + 2];
+            var distance = dl * dl + da * da + db * db;
             if (distance < bestDistance) {
                 bestDistance = distance;
-                best = candidate;
-                if (distance == 0) {
-                    break;
-                }
+                best = i;
             }
         }
-        return best;
+        return PALETTE[best];
     }
 
     /**
-     * Same weighted squared distance as Bukkit {@code MapPalette}.
+     * 0xRRGGBB to OKLab (Björn Ottosson's matrices), into {@code out}.
      */
-    private static long distance(int r1, int g1, int b1, int rgb2) {
-        var r2 = (rgb2 >> 16) & 0xFF;
-        var g2 = (rgb2 >> 8) & 0xFF;
-        var b2 = rgb2 & 0xFF;
-
-        int sum = r1 + r2;
-        var dr = r1 - r2;
-        var dg = g1 - g2;
-        var db = b1 - b2;
-
-        var weightR = 1024L + sum;
-        var weightG = 2048L;
-        var weightB = 1024L + (255 * 2 - sum);
-
-        return weightR * dr * dr + weightG * dg * dg + weightB * db * db;
+    private static void oklab(int rgb, float[] out) {
+        var r = LINEAR[(rgb >> 16) & 0xFF];
+        var g = LINEAR[(rgb >> 8) & 0xFF];
+        var b = LINEAR[rgb & 0xFF];
+        var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        out[0] = (float) (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s);
+        out[1] = (float) (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s);
+        out[2] = (float) (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s);
     }
 }

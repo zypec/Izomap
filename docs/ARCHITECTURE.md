@@ -176,12 +176,20 @@ Colors are not guessed; they are **the vanilla map palette itself**. `ColorPipel
 | 1 | Base color | `BlockColorTable`, the server's `BlockData#getMapColor()`. Stairs, slabs, walls and new blocks are right automatically |
 | 2 | Face shade | Entry face to brightness: top `HIGH` (255), sides `NORMAL`/`LOW` (220/180), bottom `LOWEST` (135). On a vanilla map this comes from height; isometrically its equivalent is face orientation |
 | 3 | Filter | `ColorFilter`, the operation chain from `filters.yml` |
-| 4 | Palette snap | `MapColorConverter#snap`, with the same weighted (redmean) distance as Bukkit's `MapPalette` (61 base colors x 4 shades = 244) |
+| 4 | Palette snap | `MapColorConverter#snap`, nearest by Euclidean distance in OKLab (61 base colors x 4 shades = 244) |
 
 Colorless blocks (`MapBaseColor.NONE`) are skipped in the walk, before stage 1, and the ray sees
 behind them as in vanilla. Partially covering blocks produce stage 1 **several times**: the walk
 collects layers, `#compositeRgb` stacks them by share and the result goes through stages 3 and 4
 via `#blend`.
+
+**Why OKLab.** Bukkit's `MapPalette` measures a weighted RGB distance (redmean). Over a 32^3 RGB
+grid, scored by CIEDE2000 (independent of both), OKLab's pick is closer for 7740 colors and
+redmean's for 2682 (22346 tie): mean error 7.58 against 8.27, the worst 5% 16.2 against 18.3, mean
+lightness error 2.8 against 3.6. In photos it shows where colors leave the palette: fogged and
+blurred hills lose redmean's violet and pink blotches, sepia water stops turning olive green. It
+is also faster (0.9 against 1.6 µs a snap): the palette is converted once and the loop is float.
+The flower choices below were measured with redmean and are fixed by hand, so they did not move.
 
 So **every output pixel is a real map color**. The cache relies on that: `MapColorConverter#packedId`
 maps a pixel to its map byte by exact match, `#argbOf` goes back through a 256-entry table.

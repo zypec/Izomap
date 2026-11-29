@@ -57,6 +57,20 @@ class MapColorConverterTest {
     }
 
     @Test
+    @DisplayName("a gray snaps to a gray, never to a color of the same RGB distance")
+    void keepsGraysNeutral() {
+        for (var v = 8; v < 256; v += 8) {
+            var snapped = converter.snap((v << 16) | (v << 8) | v);
+            var r = (snapped >> 16) & 0xFF;
+            var g = (snapped >> 8) & 0xFF;
+            var b = snapped & 0xFF;
+            var chroma = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+            var gray = v;
+            assertTrue(chroma <= 32, () -> "gray " + gray + " snapped to #" + Integer.toHexString(snapped));
+        }
+    }
+
+    @Test
     @DisplayName("the shade modifiers match the vanilla map palette")
     void appliesVanillaShadeModifiers() {
         // 0x7FB238 * 180 / 255 per channel, integer division, as vanilla does it.
