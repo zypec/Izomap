@@ -20,6 +20,7 @@ package dev.zypec.izomap.render;
  * @param sunRgb       0xRRGGBB the disc is painted with, before the palette snap
  * @param moonRgb      0xRRGGBB the lit part of the moon is painted with
  * @param starRgb      0xRRGGBB a star reaches at a fully dark sky
+ * @param glow         how much the sky brightens around the sun (and, less, the moon), 0 to 1
  */
 public record SkyBodiesSpec(
         boolean sun,
@@ -30,13 +31,14 @@ public record SkyBodiesSpec(
         double starDensity,
         int sunRgb,
         int moonRgb,
-        int starRgb) {
+        int starRgb,
+        double glow) {
 
     /**
      * An empty sky: colour and gradient only, as it was before this existed.
      */
     public static final SkyBodiesSpec NONE =
-            new SkyBodiesSpec(false, false, false, 0.0, 0.0, 0.0, 0, 0, 0);
+            new SkyBodiesSpec(false, false, false, 0.0, 0.0, 0.0, 0, 0, 0, 0.0);
 
     /**
      * Whether anything here would be drawn at all.

@@ -124,6 +124,7 @@ public final class PhotoStorage extends YamlStorage {
         cfg.set(base + ".sky.bodies.sun-color", bodies.sunRgb());
         cfg.set(base + ".sky.bodies.moon-color", bodies.moonRgb());
         cfg.set(base + ".sky.bodies.star-color", bodies.starRgb());
+        cfg.set(base + ".sky.bodies.glow", bodies.glow());
         cfg.set(base + ".shading.sun-shadow", spec.shading().sunShadow());
         cfg.set(base + ".shading.sun-yaw", spec.shading().sunYaw());
         cfg.set(base + ".shading.sun-pitch", spec.shading().sunPitch());
@@ -234,7 +235,8 @@ public final class PhotoStorage extends YamlStorage {
                         bodies.getDouble("star-density", 0.004),
                         bodies.getInt("sun-color", 0xFFF6D0),
                         bodies.getInt("moon-color", 0xE6E9F0),
-                        bodies.getInt("star-color", 0xFFFFFF)));
+                        bodies.getInt("star-color", 0xFFFFFF),
+                        bodies.getDouble("glow", 0.0)));
     }
 
     /**

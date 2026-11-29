@@ -26,7 +26,7 @@ public final class Sky {
     /**
      * No sky: every miss stays a hole.
      */
-    public static final Sky NONE = new Sky(null, null, 0, SkyBodies.NONE);
+    public static final Sky NONE = new Sky(null, null, 0, SkyBodies.NONE, 0.0, null);
 
     /**
      * Ordered dither thresholds, the standard 4x4 Bayer matrix scaled to -0.5..0.5.
@@ -51,12 +51,17 @@ public final class Sky {
     private final int[] rows;
     private final int height;
     private final SkyBodies bodies;
+    private final double ditherSpread;
+    private final MapColorConverter converter;
 
-    private Sky(int[] table, int[] rows, int height, SkyBodies bodies) {
+    private Sky(int[] table, int[] rows, int height, SkyBodies bodies, double ditherSpread,
+                MapColorConverter converter) {
         this.table = table;
         this.rows = rows;
         this.height = height;
         this.bodies = bodies;
+        this.ditherSpread = ditherSpread;
+        this.converter = converter;
     }
 
     /**
@@ -93,7 +98,7 @@ public final class Sky {
                 table[row * CELL_SIZE + cell] = 0xFF000000 | converter.snap(rgb);
             }
         }
-        return new Sky(table, rows, height, bodies);
+        return new Sky(table, rows, height, bodies, ditherSpread, converter);
     }
 
     /**
@@ -158,6 +163,22 @@ public final class Sky {
         }
 
         var row = y < 0 ? 0 : Math.min(y, height - 1);
+        if (bodies.glows()) {
+            // The glow depends on both coordinates, so it cannot live in the row table;
+            // it is dithered and snapped here, only for the pixels it reaches.
+            var w = bodies.glowAt(x, y);
+            if (w > 0.0) {
+                var from = rows[row];
+                var to = bodies.glowRgb();
+                var offset = ditherSpread > 0.0
+                        ? (BAYER[(y & 3) * CELL + (x & 3)] / (CELL_SIZE - 1.0) - 0.5) * ditherSpread
+                        : 0.0;
+                var r = clamp(lerp((from >> 16) & 0xFF, (to >> 16) & 0xFF, w) + offset);
+                var g = clamp(lerp((from >> 8) & 0xFF, (to >> 8) & 0xFF, w) + offset);
+                var b = clamp(lerp(from & 0xFF, to & 0xFF, w) + offset);
+                return 0xFF000000 | converter.snap((r << 16) | (g << 8) | b);
+            }
+        }
         return table[row * CELL_SIZE + (y & 3) * CELL + (x & 3)];
     }
 

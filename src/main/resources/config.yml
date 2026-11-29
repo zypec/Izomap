@@ -178,6 +178,8 @@ photo:
       sun-color: "#FFF6D0"
       moon-color: "#E6E9F0"
       star-color: "#FFFFFF"
+      # Glow of the sky around the sun, and less around the moon. 0.0-1.0.
+      glow: 0.5
   style:
     # Scale the FAST style renders at before it is enlarged. 0.5 casts a quarter of the rays.
     fast-scale: 0.5

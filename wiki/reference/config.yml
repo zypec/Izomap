@@ -513,7 +513,7 @@ photo.sky.bodies.sun:
 
 photo.sky.bodies.moon:
   summary: Draw the moon in night skies.
-  detail: Opposite the sun, in the phase of the world's day at capture.
+  detail: At night the moon is the light the shadows fall from, so it stands where the sun stands by day, in the phase of the world's day at capture.
 
 photo.sky.bodies.stars:
   summary: Draw stars as the sky darkens.
@@ -541,6 +541,11 @@ photo.sky.bodies.moon-color:
 
 photo.sky.bodies.star-color:
   summary: The stars' color, rounded to the palette.
+
+photo.sky.bodies.glow:
+  summary: How much the sky brightens around the sun, and more faintly around the moon.
+  range: 0.0 to 1.0
+  detail: The glow eases from the disc out to about four times its diameter and is dithered like the rest of the sky. 0 leaves a bare disc on a flat sky.
 
 photo.style.fast-scale:
   summary: The scale the FAST style renders at before it is enlarged.

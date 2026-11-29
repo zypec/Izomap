@@ -410,7 +410,14 @@ and the camera's axes. Each is placed by projecting a world direction onto the c
 
 - the **sun** is drawn in the shading sun's direction (the camera's own, §3 Advanced shading), so
   shadows never fall towards it;
-- the **moon** opposite it, in the phase of the world's day;
+- the **moon** at night in the same direction, in the phase of the world's day: the shadows still
+  fall from there, so the moon is the light casting them. Opposite the sun it sat below the horizon
+  for every sun above it and was never in a photo;
+- a **glow** (`photo.sky.bodies.glow`) around whichever is up: the row color eases towards the
+  body's color with the cube of the distance left to `8` disc radii (the moon `5`, at `0.6` of the
+  strength), dithered and snapped per pixel in `Sky#argbAt`, as it depends on both coordinates.
+  Without it the brightest sky was where the horizon blend and the shader's vignette left it, the
+  middle of the frame, which read as a second sun behind the subject;
 - **stars** are a deterministic hash over direction space: the same camera sees the same stars and
   a panorama does not slide them. They fade in only as the sky darkens.
 

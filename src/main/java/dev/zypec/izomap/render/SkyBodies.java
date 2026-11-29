@@ -28,6 +28,17 @@ package dev.zypec.izomap.render;
  * so the alternative was a photo that contradicts itself: shadows falling one way and
  * the sun sitting the other.</p>
  *
+ * <p>At night the shadows still fall from that direction, and the light casting them is
+ * the moon, so the moon takes the sun's place. Opposite the sun, where the sky would put
+ * it, it sat below the horizon for every sun above it and no photo ever showed it.</p>
+ *
+ * <h2>The glow</h2>
+ *
+ * <p>The sky brightens around whichever body is up, easing out to {@link #GLOW_REACH}
+ * disc radii (the moon's fainter and closer), so the light in the sky comes from where
+ * the disc is. Without it the brightest sky was wherever the gradient and the shader's
+ * vignette happened to leave it, which read as a second sun behind the subject.</p>
+ *
  * <h2>Stars are a function of direction, not of the screen</h2>
  *
  * <p>A star is a cell of a fixed grid laid over the sphere of directions, chosen by a
@@ -69,6 +80,13 @@ public final class SkyBodies {
      */
     private static final double[] ABSENT = {0.0, 0.0, 0.0};
 
+    /**
+     * How far the glow reaches, in disc radii, and how much of the sun's the moon has.
+     */
+    private static final double GLOW_REACH = 8.0;
+    private static final double MOON_GLOW_REACH = 5.0;
+    private static final double MOON_GLOW_SHARE = 0.6;
+
     private final boolean draws;
 
     /**
@@ -105,6 +123,13 @@ public final class SkyBodies {
      */
     private final double starChance;
 
+    /**
+     * Centre, reach and strength of the glow in pixels, and the colour it eases towards
+     * (0xRRGGBB, off the palette); a reach of {@code 0} means none.
+     */
+    private final double glowX, glowY, glowReach, glowStrength;
+    private final int glowRgb;
+
     private SkyBodies() {
         this.draws = false;
         this.centerX = 0;
@@ -130,10 +155,16 @@ public final class SkyBodies {
         this.moonArgb = 0;
         this.starArgb = 0;
         this.starChance = 0;
+        this.glowX = 0;
+        this.glowY = 0;
+        this.glowReach = 0;
+        this.glowStrength = 0;
+        this.glowRgb = 0;
     }
 
     private SkyBodies(RenderGeometry geo, double[] sun, double[] moon, double phaseOffset,
-                      int sunArgb, int moonArgb, int starArgb, double starChance) {
+                      int sunArgb, int moonArgb, int starArgb, double starChance,
+                      double glow, int sunRgb, int moonRgb) {
         this.centerX = geo.widthPx() / 2.0;
         this.centerY = geo.heightPx() / 2.0;
         this.scale = geo.heightPx() / 2.0;
@@ -157,6 +188,25 @@ public final class SkyBodies {
         this.moonArgb = moonArgb;
         this.starArgb = starArgb;
         this.starChance = starChance;
+        if (glow > 0.0 && sun[2] > 0.0) {
+            this.glowX = sun[0];
+            this.glowY = sun[1];
+            this.glowReach = sun[2] * GLOW_REACH;
+            this.glowStrength = glow;
+            this.glowRgb = sunRgb;
+        } else if (glow > 0.0 && moon[2] > 0.0) {
+            this.glowX = moon[0];
+            this.glowY = moon[1];
+            this.glowReach = moon[2] * MOON_GLOW_REACH;
+            this.glowStrength = glow * MOON_GLOW_SHARE;
+            this.glowRgb = moonRgb;
+        } else {
+            this.glowX = 0;
+            this.glowY = 0;
+            this.glowReach = 0;
+            this.glowStrength = 0;
+            this.glowRgb = 0;
+        }
         this.draws = sunRadius > 0.0 || moonRadius > 0.0 || starChance > 0.0;
     }
 
@@ -184,7 +234,7 @@ public final class SkyBodies {
                 ? project(geo, toSunX, toSunY, toSunZ, spec.sunSize() * height / 2.0)
                 : ABSENT;
         var moon = spec.moon() && !day
-                ? project(geo, -toSunX, -toSunY, -toSunZ, spec.moonSize() * height / 2.0)
+                ? project(geo, toSunX, toSunY, toSunZ, spec.moonSize() * height / 2.0)
                 : ABSENT;
 
         // 0 is full and 4 new, so the mask slides in from a full radius away and back out
@@ -203,7 +253,7 @@ public final class SkyBodies {
                 argb(spec.sunRgb(), converter),
                 argb(spec.moonRgb(), converter),
                 argb(mix(skyRgb, spec.starRgb(), fade), converter),
-                starChance);
+                starChance, spec.glow(), spec.sunRgb(), spec.moonRgb());
     }
 
     /**
@@ -254,6 +304,37 @@ public final class SkyBodies {
         }
 
         return starChance > 0.0 && isStar(px, py) ? starArgb : 0;
+    }
+
+    /**
+     * How far a sky pixel moves towards {@link #glowRgb()}, 0 to the glow's strength:
+     * eased with the cube of the distance left to its edge, so it is bright by the disc
+     * and fades out without a rim.
+     */
+    public double glowAt(int x, int y) {
+        if (glowReach <= 0.0) return 0.0;
+
+        var dx = x + 0.5 - glowX;
+        var dy = y + 0.5 - glowY;
+        var d2 = dx * dx + dy * dy;
+        if (d2 >= glowReach * glowReach) return 0.0;
+
+        var f = 1.0 - Math.sqrt(d2) / glowReach;
+        return glowStrength * f * f * f;
+    }
+
+    /**
+     * The colour the glow eases towards, 0xRRGGBB.
+     */
+    public int glowRgb() {
+        return glowRgb;
+    }
+
+    /**
+     * Whether any pixel glows.
+     */
+    public boolean glows() {
+        return glowReach > 0.0;
     }
 
     private static boolean within(double dx, double dy, double radius) {

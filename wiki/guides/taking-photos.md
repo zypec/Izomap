@@ -90,7 +90,7 @@ Filters change colors before they are matched to the map palette: **Original**, 
 
 Rays that hit nothing leave transparent pixels, so a photo can hang without a background. Pick a sky to paint them instead: **Game time** freezes the hour the photo is taken at; **Dawn**, **Day**, **Dusk** and **Night** are fixed.
 
-The sky screen has a second switch, **Sun, moon and stars** (`izomap.sky.bodies`). The sun is drawn where the camera's sun stands, the moon opposite it in the phase of the world's day, and stars appear as the sky darkens, fixed to the world so they never slide when the camera turns.
+The sky screen has a second switch, **Sun, moon and stars** (`izomap.sky.bodies`). The sun is drawn where the camera's sun stands, with the sky glowing around it. At night the moon takes its place, since it is the light the shadows fall from, in the phase of the world's day and with a fainter glow. Stars appear as the sky darkens, fixed to the world so they never slide when the camera turns.
 
 ### The sun
 

@@ -451,7 +451,8 @@ public final class ConfigManager {
                 clamp(cfg().getDouble("photo.sky.bodies.star-density", 0.004), 0.0, 0.5),
                 parseRgb(cfg().getString("photo.sky.bodies.sun-color"), 0xFFF6D0),
                 parseRgb(cfg().getString("photo.sky.bodies.moon-color"), 0xE6E9F0),
-                parseRgb(cfg().getString("photo.sky.bodies.star-color"), 0xFFFFFF));
+                parseRgb(cfg().getString("photo.sky.bodies.star-color"), 0xFFFFFF),
+                clamp(cfg().getDouble("photo.sky.bodies.glow", 0.5), 0.0, 1.0));
     }
 
     /**
