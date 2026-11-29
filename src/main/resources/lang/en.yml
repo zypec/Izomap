@@ -17,6 +17,8 @@ camera:
   removed-all: "<prefix> <yellow>Removed <count> camera(s)."
   orphans-cleaned: "<prefix> <yellow>Cleaned up <count> orphaned camera model(s). <gray>(Entities no camera record points at, such as a deleted camera's or a second hologram; only loaded chunks are searched.)"
   moved: "<prefix> <green>Camera moved: <white><name></white>"
+  teleported: "<prefix> <green>You are behind <white><name></white>, looking where it looks."
+  teleport-world-missing: "<prefix> <red>The world of <white><name></white> is not loaded."
   not-found: "<prefix> <red>Camera not found."
   # Commands reach only your own cameras; an admin reaches anybody's when the name is unique.
   not-yours: "<prefix> <red><white><name></white> is <white><owner></white>'s camera; commands only reach your own."

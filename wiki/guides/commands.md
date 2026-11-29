@@ -11,6 +11,7 @@ A camera name reaches your own cameras. A player with `izomap.admin` reaches any
 | `/izocam item` | Gives a camera item; right-click a block with it to place a camera |
 | `/izocam create <name>` | Puts a camera two blocks in front of you |
 | `/izocam move <name>` | Moves a camera to where you are looking |
+| `/izocam tp <name>` | Takes you behind a camera, looking where it looks (`izomap.teleport`) |
 | `/izocam open <name>` | Opens its capture screen |
 | `/izocam ratio <name> <ratio>` | Sets its aspect ratio: `1:1`, `16:9`, `4:3`, or the portraits `3:4` and `9:16` |
 | `/izocam preview <name>` | Watches its live preview, as a viewer |

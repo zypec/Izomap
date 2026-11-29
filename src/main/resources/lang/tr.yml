@@ -16,6 +16,8 @@ camera:
   removed-all: "<prefix> <yellow><count> kamera kaldırıldı."
   orphans-cleaned: "<prefix> <yellow>Sahipsiz <count> kamera modeli temizlendi. <gray>(Hiçbir kamera kaydının göstermediği varlıklar, örneğin silinmiş bir kameranınkiler ya da ikinci bir hologram; yalnızca yüklü chunk'lara bakılır.)"
   moved: "<prefix> <green>Kamera taşındı: <white><name></white>"
+  teleported: "<prefix> <green><white><name></white> kamerasının arkasındasın, onun baktığı yere bakıyorsun."
+  teleport-world-missing: "<prefix> <red><white><name></white> kamerasının dünyası yüklü değil."
   not-found: "<prefix> <red>Kamera bulunamadı."
   not-yours: "<prefix> <red><white><name></white>, <white><owner></white> adlı oyuncunun kamerası; komutlar yalnızca kendi kameralarına ulaşır."
   ambiguous: "<prefix> <red><white><name></white> adında kamerası olan <count> oyuncu var; komutla ulaşmak için birinin adını değiştir."

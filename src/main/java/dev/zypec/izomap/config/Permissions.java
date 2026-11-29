@@ -43,6 +43,8 @@ public final class Permissions {
     public static final String EDITOR = "izomap.editor";
     /** Writing a photo out as a PNG. */
     public static final String EXPORT = "izomap.export";
+    /** Teleporting to a camera: off for players by default, it is free travel. */
+    public static final String TELEPORT = "izomap.teleport";
     /** The expensive style; {@code FAST} is free. */
     public static final String STYLE_SHARP = "izomap.style.sharp";
     /** The shader style: sharp, plus a shadow ray per hit and a finishing pass. */

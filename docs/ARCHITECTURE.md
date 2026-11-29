@@ -1102,6 +1102,10 @@ declares them and their defaults.
   node can still shoot: permissions decide **how expensive** a photo may be. A new camera placed by a
   player without `izomap.style.sharp` starts in `FAST`.
 - **The screen shows only what is allowed**, but the camera's current value always stays listed. A
+- **`izomap.teleport`** is about travel, not cost: `/izocam tp <camera>` puts the player two blocks
+  behind the camera at its eye height, facing its yaw and pitch (on the anchor itself when that spot
+  has no room). On a survival server a camera anywhere would be a free waypoint, so operators only by
+  default; it reaches somebody else's camera only with `izomap.admin`, like every camera argument.
   button left with a single option is not drawn.
 - **The server checks again** (`PhotoManager#mayCapture`): style, filter, sky, bodies, ratio, focus
   and grid at capture. **Nothing is silently downgraded**; a refusal names the setting.

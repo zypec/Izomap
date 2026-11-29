@@ -38,6 +38,7 @@ import java.util.concurrent.CompletableFuture;
  * <ul>
  *   <li>{@code create <name>} – places a camera in front of the player.</li>
  *   <li>{@code move <name>} – moves a camera to where the player is looking.</li>
+ *   <li>{@code tp <name>} – takes the player behind a camera, looking where it looks.</li>
  *   <li>{@code remove <name> | all} – removes cameras or photos.</li>
  *   <li>{@code list cameras | photos} – lists cameras or photos.</li>
  *   <li>{@code item} – gives the camera placement item.</li>
@@ -93,6 +94,11 @@ public final class CameraCommand {
                         .then(Commands.argument("name", StringArgumentType.word())
                                 .suggests(this::suggestOwnedNames)
                                 .executes(this::move)))
+                .then(Commands.literal("tp")
+                        .requires(source -> source.getSender().hasPermission(Permissions.TELEPORT))
+                        .then(Commands.argument("name", StringArgumentType.word())
+                                .suggests(this::suggestOwnedNames)
+                                .executes(this::teleport)))
                 .then(Commands.literal("remove")
                         .then(Commands.literal("all")
                                 .then(Commands.literal("cameras").executes(this::removeAllCameras))
@@ -217,6 +223,43 @@ public final class CameraCommand {
         plugin.preview().refresh(player, camera);
         plugin.messages().send(player, "camera.moved", Placeholder.unparsed("name", camera.name()));
         return Command.SINGLE_SUCCESS;
+    }
+
+    private int teleport(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        var player = requirePlayer(ctx);
+        var camera = camera(ctx, player);
+        var anchor = camera.anchor();
+        if (anchor.getWorld() == null) {
+            plugin.messages().send(player, "camera.teleport-world-missing",
+                    Placeholder.unparsed("name", camera.name()));
+            return 0;
+        }
+
+        // Behind the camera at its eye height, so the player sees roughly what it frames.
+        var yaw = Math.toRadians(camera.camYaw());
+        var eye = player.getEyeHeight();
+        var behind = anchor.clone().add(Math.sin(yaw) * TELEPORT_BACK, -eye, -Math.cos(yaw) * TELEPORT_BACK);
+        var target = clear(behind) ? behind : anchor.clone().add(0.0, -eye, 0.0);
+        target.setYaw(camera.camYaw());
+        target.setPitch(camera.camPitch());
+        player.teleportAsync(target).thenAccept(moved -> {
+            if (moved)
+                plugin.messages().send(player, "camera.teleported", Placeholder.unparsed("name", camera.name()));
+        });
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /**
+     * Blocks behind the camera a teleport puts the player.
+     */
+    private static final double TELEPORT_BACK = 2.0;
+
+    /**
+     * Whether a player standing here has room for their feet and head.
+     */
+    private static boolean clear(Location feet) {
+        var block = feet.getBlock();
+        return block.isPassable() && block.getRelative(0, 1, 0).isPassable();
     }
 
     /**

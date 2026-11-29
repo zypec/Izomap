@@ -19,6 +19,9 @@ permissions:
   izomap.export:
     description: Write a photo to disk as a PNG, and save or copy one from the web editor
     default: op
+  izomap.teleport:
+    description: Teleport behind a camera with /izocam tp
+    default: op
   izomap.style.sharp:
     description: The sharp style (a ray per pixel); the fast style needs no permission
     default: op
