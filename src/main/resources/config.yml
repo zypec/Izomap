@@ -1,5 +1,5 @@
 # Izomap configuration. Every key is explained on the wiki:
-# https://zypec.github.io/izomap/wiki/#configuration
+# https://zypec.github.io/Izomap/wiki/#configuration
 
 # Format of this file; do not change it. Missing keys are added on start.
 version: 1

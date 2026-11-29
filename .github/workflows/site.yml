@@ -1,4 +1,4 @@
-# Publishes the front page and the wiki to GitHub Pages, at https://zypec.github.io/izomap/.
+# Publishes the front page and the wiki to GitHub Pages, at https://zypec.github.io/Izomap/.
 #
 # The wiki's reference is read off the files the plugin ships, so the site is built rather than
 # committed. The shell it is drawn with is the shared kit from zypec/zypec.github.io.

@@ -1,7 +1,7 @@
 # Izomap architecture
 
 How the plugin is put together and why. This is the contributor's reference; what a server owner
-needs is on the wiki (`wiki/`, published at <https://zypec.github.io/izomap/wiki/>). Keep both in
+needs is on the wiki (`wiki/`, published at <https://zypec.github.io/Izomap/wiki/>). Keep both in
 step with the code: a change to behavior, a config key, a command or the architecture updates this
 file in the same commit.
 
@@ -1311,7 +1311,7 @@ table without a server, so the ray walk itself is testable.
 (`wiki/guides/*.md` plus a reference read off the shipped files), drawn with the shared kit from
 `zypec/zypec.github.io` (`kit/`: template, `wiki.js`, `wiki.css`, `front.css`, `theme.js`). The
 generator reads the kit from `../zypec.github.io/kit` or `-Pkit=<folder>`. `.github/workflows/site.yml`
-publishes it to <https://zypec.github.io/izomap/>.
+publishes it to <https://zypec.github.io/Izomap/>.
 
 - `<!--config:<section>-->` in a guide expands to every key of that section of `config.yml`, with
   its shipped default and the prose in `wiki/reference/config.yml`. Undocumented keys are marked on

@@ -1,6 +1,6 @@
 # Biome color overrides. Grass, foliage and water colors are read from the server, datapack
 # biomes included; this file only changes the ones you want different.
-# How the tint is applied: https://zypec.github.io/izomap/wiki/#biome-tints
+# How the tint is applied: https://zypec.github.io/Izomap/wiki/#biome-tints
 
 version: 1
 

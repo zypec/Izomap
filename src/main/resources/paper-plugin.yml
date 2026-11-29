@@ -5,7 +5,7 @@ api-version: '${apiVersion}'
 description: Isometric photography for Minecraft servers, printed onto maps
 authors:
   - zypec
-website: https://zypec.github.io/izomap/
+website: https://zypec.github.io/Izomap/
 permissions:
   izomap.camera:
     description: Create and adjust cameras, and take photos

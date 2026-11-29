@@ -1,6 +1,6 @@
 # Decoration frames for photos on the wall, in the order the frame screen lists them.
 # Names shown to players are in lang/<language>.yml (frame.<ID>). Permission: izomap.frame.<ID>
-# The three ways to write one (rings, pixel art, PNG), bevel and shadow: https://zypec.github.io/izomap/wiki/#frames
+# The three ways to write one (rings, pixel art, PNG), bevel and shadow: https://zypec.github.io/Izomap/wiki/#frames
 
 version: 1
 

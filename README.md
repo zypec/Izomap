@@ -7,7 +7,7 @@ resource pack is needed.
 
 ![A cathedral and a town at dusk, photographed by Izomap](wiki/gallery/hero.png)
 
-**Website and documentation:** <https://zypec.github.io/izomap/>
+**Website and documentation:** <https://zypec.github.io/Izomap/>
 
 ## Features
 

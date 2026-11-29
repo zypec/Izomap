@@ -46,4 +46,4 @@ No. Izomap uses Paper's API (the dialog screens among others) and is tested on P
 
 ### Where do I report a bug?
 
-On the [issue tracker](https://github.com/zypec/izomap/issues). Include your Paper version, the plugin version and anything the console printed.
+On the [issue tracker](https://github.com/zypec/Izomap/issues). Include your Paper version, the plugin version and anything the console printed.

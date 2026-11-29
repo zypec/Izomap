@@ -2,7 +2,7 @@
 
 Izomap is a Paper plugin for isometric photography printed onto maps. How it is built and why is in
 `docs/ARCHITECTURE.md`; what a server owner needs is the wiki (`wiki/`, published at
-<https://zypec.github.io/izomap/>). `TODO.md` is the local roadmap and is not in git.
+<https://zypec.github.io/Izomap/>). `TODO.md` is the local roadmap and is not in git.
 
 This file and `docs/ARCHITECTURE.md` are maintained by Claude. Change them in the same commit as the
 code they describe.
@@ -95,7 +95,7 @@ format changes bumps its `version:` key together with a migration.
 
 ## Git
 
-- Commit and push to `origin/main` (SSH, `git@github.com:zypec/izomap.git`) as work completes; no
+- Commit and push to `origin/main` (SSH, `git@github.com:zypec/Izomap.git`) as work completes; no
   need to ask.
 - Commit messages are English: an imperative subject that says what changed for the plugin (the
   history's style, e.g. "Let a swamp be the colour of a swamp"), a body wrapped at 80 columns that

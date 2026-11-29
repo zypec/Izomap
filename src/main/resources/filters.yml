@@ -1,6 +1,6 @@
 # Color filters, applied to a color before it is matched to the map palette. Operations run in
 # the order they are written. Names shown to players are in lang/<language>.yml (filter.<ID>).
-# Operations and examples: https://zypec.github.io/izomap/wiki/#filters
+# Operations and examples: https://zypec.github.io/Izomap/wiki/#filters
 #
 #   brightness: 1.2                       contrast: 1.15
 #   saturation: 0.8                       rgb-offset: {r: 25, g: 8, b: -20}
