@@ -374,11 +374,12 @@ public final class CameraManager {
     }
 
     /**
-     * Removes Izomap entities left in the world that belong to no camera record and
-     * returns how many were removed.
+     * Removes Izomap entities left in the world that no camera record points at, and
+     * returns how many were removed: those of a deleted camera, and the strays of a
+     * living one (a second hologram whose id the record no longer holds).
      *
      * <p>{@link World#getEntities()} only sees loaded chunks, so this cleans up the
-     * area around the player. Cameras that still have a record are untouched.</p>
+     * area around the player. The entities a record points at are untouched.</p>
      */
     public int removeOrphanEntities(World world) {
         int removed = 0;
@@ -387,13 +388,25 @@ public final class CameraManager {
                 continue;
 
             var cameraId = keys.readCameraId(entity.getPersistentDataContainer());
-            if (cameraId == null || byId.containsKey(cameraId))
+            if (cameraId == null)
+                continue;
+
+            var camera = byId.get(cameraId);
+            if (camera != null && owns(camera, entity.getUniqueId()))
                 continue;
 
             entity.remove();
             removed++;
         }
         return removed;
+    }
+
+    /**
+     * Whether the record points at this entity.
+     */
+    public static boolean owns(Camera camera, UUID id) {
+        return id.equals(camera.displayEntityId()) || id.equals(camera.interactionEntityId())
+               || id.equals(camera.hologramEntityId());
     }
 
     /**
@@ -557,6 +570,26 @@ public final class CameraManager {
 
         var world = camera.anchor().getWorld();
         if (world == null) return false;
+
+        // A hologram of this camera may be standing there already with an id the record
+        // lost; spawning beside it is how photos ended up with two or three stacked
+        // holograms that cleanup left alone. The first is kept, the rest go.
+        TextDisplay adopted = null;
+        for (var nearby : world.getNearbyEntitiesByType(TextDisplay.class, hologramLocation(camera), 2.0)) {
+            if (!camera.id().equals(keys.readCameraId(nearby.getPersistentDataContainer())))
+                continue;
+
+            if (adopted == null) {
+                adopted = nearby;
+            } else {
+                nearby.remove();
+            }
+        }
+        if (adopted != null) {
+            styleHologram(camera, adopted);
+            camera.hologramEntityId(adopted.getUniqueId());
+            return true;
+        }
 
         var hologram = world.spawn(hologramLocation(camera), TextDisplay.class, e -> {
             e.setPersistent(true);

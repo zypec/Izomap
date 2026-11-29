@@ -751,8 +751,13 @@ after every change and after loading (photos load after cameras).
   rebuilding blindly would add a second hologram to every camera on every start. For the same reason
   an unresolvable hologram's id is not dropped when holograms are turned off.
 
-`/izocam cleanup` removes Izomap entities with no record from the loaded chunks of the caller's
-world.
+`/izocam cleanup` removes Izomap entities no record points at from the loaded chunks of the
+caller's world: a deleted camera's, and the strays of a living one. A stray is a second hologram
+whose id the record lost (photos showed two or three stacked, one frozen on "Taking a photo"), and
+cleanup used to skip it because its camera still had a record. Two guards keep new ones from
+appearing: `syncHologram` adopts a hologram tagged with the camera near its spot before it spawns
+one (and removes any further ones), and `CameraListener` removes a tagged `TextDisplay` that loads
+beside the camera's own resolving hologram.
 
 ### Interaction
 

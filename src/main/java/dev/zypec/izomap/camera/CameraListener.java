@@ -13,6 +13,7 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -184,6 +185,11 @@ public final class CameraListener implements Listener {
                     // A camera from before the click box was an armor stand.
                     manager.replaceClickBox(camera, entity);
                 }
+            } else if (entity instanceof TextDisplay && camera.hologramEntityId() != null
+                       && !CameraManager.owns(camera, id)
+                       && plugin.getServer().getEntity(camera.hologramEntityId()) != null) {
+                // A second hologram of a camera whose own one is here: a stray.
+                entity.remove();
             }
         }
         if (changed)

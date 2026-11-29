@@ -15,7 +15,7 @@ camera:
   created: "<prefix> <green>Camera created: <white><name></white>"
   removed: "<prefix> <yellow>Camera removed: <white><name></white>"
   removed-all: "<prefix> <yellow>Removed <count> camera(s)."
-  orphans-cleaned: "<prefix> <yellow>Cleaned up <count> orphaned camera model(s). <gray>(Entities left in the world after their record was deleted; only loaded chunks are searched.)"
+  orphans-cleaned: "<prefix> <yellow>Cleaned up <count> orphaned camera model(s). <gray>(Entities no camera record points at, such as a deleted camera's or a second hologram; only loaded chunks are searched.)"
   moved: "<prefix> <green>Camera moved: <white><name></white>"
   not-found: "<prefix> <red>Camera not found."
   # Commands reach only your own cameras; an admin reaches anybody's when the name is unique.
