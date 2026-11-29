@@ -118,13 +118,17 @@ setting:
   ratio: "<white>Aspect ratio"
   focus: "<white>Depth of field"
   fog: "<white>Fog"
+  textures: "<white>Block textures"
 
-# The value of setting.focus, setting.fog and setting.sky-bodies in that same message. The key is quoted:
+# The value of setting.focus, setting.fog, setting.textures and setting.sky-bodies in that same message. The key is quoted:
 # a bare on is read as the boolean true.
 focus:
   "on": "<green>On"
 
 fog:
+  "on": "<green>On"
+
+textures:
   "on": "<green>On"
 
 sky-bodies:
@@ -297,6 +301,9 @@ dialog:
   focus-suggest-median: "Most of the ground (<blocks>)"
   focus-confirm: "<green><bold>Confirm"
   # A 3x3 guide drawn on the preview only, never on the photo.
+  # Shown only where photo.textures.enabled has the textures loaded.
+  textures-button: "Textures: <gray>Off"
+  textures-button-active: "Textures: <green>On ✔"
   thirds-button: "Rule of thirds: <gray>Off"
   thirds-button-active: "Rule of thirds: <green>On ✔"
   # Takes the photo without hanging it; hanging is done from the Photos list.
@@ -348,6 +355,7 @@ dialog:
     style-button: "Click for the next style. Fast renders small and enlarges, Sharp casts a ray per pixel, Shader adds shadows, haze, glow and grading."
     sky-button: "Which sky goes behind the photo, and the sun, the moon, the stars and fog in it."
     focus-button: "Depth of field: one distance stays sharp and what is nearer and further softens."
+    textures-button: "Paints every block with its own texture instead of one map color. Still map colors, nothing to install."
     thirds-button: "A 3x3 guide on the preview to compose with. It never shows on the photo."
     photos-button: "The photos taken with this camera: rename, hang, take down, delete or retake them."
     capture: "Takes the photo with these settings. Hang it from the Photos list."

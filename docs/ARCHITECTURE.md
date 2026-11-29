@@ -365,8 +365,12 @@ one color; dry foliage color is unused.
 
 ### Block textures (`BlockTextures`, `TextureArchives`, `photo.textures`)
 
-Off by default. With it on, a ray that stops on a block paints the texel it landed on instead of
-the block's map color, shaded by the same face brightness and darkening steps, tinted like the
+Two switches. `photo.textures.enabled` (off by default) loads them on the server; each camera's
+`textures` (capture screen beside the style, editor bar, `izomap.textures`, default true since
+they cost no more than flat) asks for them, and the photo's `CaptureSpec#textures` records it, so a
+retake matches. `RenderService` hands the renderer its textures per capture (`spec.textures()`,
+read once like the renderer), and the switch is drawn only while they are loaded. With them, a ray
+that stops on a block paints the texel it landed on instead of the block's map color, shaded by the same face brightness and darkening steps, tinted like the
 client tints it, and snapped (with a 4x4 ordered dither, `photo.textures.dither`) like any blended
 pixel. A textured pixel is never `uniform`, so it always takes `ColorPipeline#blend`.
 
@@ -889,10 +893,13 @@ kept the second, so the ratio screen was titled "Choose a frame".
 
 | Row | Buttons |
 |---|---|
-| 1 | The three aspect ratios |
-| 2 | Color · Style · Sky |
-| 3 | Focus · Rule of thirds · Photos |
-| 4 | Take photo · Pick up camera · Reset aim |
+| 1 | Ratio & Layout, Color, Style |
+| 2 | Sky, Focus, Rule of thirds |
+| 3 | Photos, Take photo, Pick up camera |
+| 4 | Reset aim |
+
+A button whose setting offers one choice is left out and the rest move up; Textures, where the
+server has them loaded, comes after Style.
 
 - **Depth of field has its own screen**, like the sky: switch, slider (`DialogInput.numberRange`,
   only while on, its maximum this camera's ray distance from `RenderService#focusRange`), a hint and

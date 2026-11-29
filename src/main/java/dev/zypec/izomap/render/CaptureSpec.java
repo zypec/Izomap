@@ -38,6 +38,8 @@ import java.util.UUID;
  * @param supersampling  {@code photo.supersampling} at capture time
  * @param maxCaptureArea {@code settings.max-capture-area} at capture time
  * @param renderDepth    {@code settings.render-depth} at capture time
+ * @param textures       whether blocks are painted with their textures; flat where the
+ *                       server has none loaded
  */
 public record CaptureSpec(
         UUID worldId,
@@ -59,7 +61,8 @@ public record CaptureSpec(
         double frameShift,
         int supersampling,
         int maxCaptureArea,
-        int renderDepth) {
+        int renderDepth,
+        boolean textures) {
 
     /**
      * Chunk budget matching {@link #maxCaptureArea()}, since capture works in chunks.

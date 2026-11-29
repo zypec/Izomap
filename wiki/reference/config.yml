@@ -361,8 +361,8 @@ photo.biome-tint.strength:
   detail: 1.0 is all of it, 0.5 half way, 0.0 none. With a 244-color palette some biomes look the same at 1.0 and 0.7.
 
 photo.textures.enabled:
-  summary: Paint each pixel with the block's own texture instead of one map color per block.
-  detail: Still the 244 map colors and nothing on the players' side. See [Block textures](#block-textures).
+  summary: Load the game's block textures, so cameras can paint with them.
+  detail: Each camera then has a Textures switch on its capture screen and in the web editor (permission izomap.textures). Still the 244 map colors and nothing on the players' side. See [Block textures](#block-textures).
 
 photo.textures.source:
   summary: Where the textures are read from.

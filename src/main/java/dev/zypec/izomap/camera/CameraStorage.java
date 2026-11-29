@@ -76,6 +76,7 @@ public final class CameraStorage extends YamlStorage {
             cfg.set(base + ".focus-enabled", c.focusEnabled());
             cfg.set(base + ".focus-distance", c.focusDistance());
             cfg.set(base + ".fog-enabled", c.fogEnabled());
+            cfg.set(base + ".textures", c.textures());
             cfg.set(base + ".fog-start", c.fogStart());
             cfg.set(base + ".fog-end", c.fogEnd());
             cfg.set(base + ".sun-yaw", c.sunYaw());
@@ -147,6 +148,7 @@ public final class CameraStorage extends YamlStorage {
         camera.focusEnabled(s.getBoolean("focus-enabled", false));
         camera.focusDistance((float) s.getDouble("focus-distance", 0.0));
         camera.fogEnabled(s.getBoolean("fog-enabled", plugin.config().defaultFog()));
+        camera.textures(s.getBoolean("textures", false));
         camera.fogRange((float) s.getDouble("fog-start", plugin.config().defaultFogStart()),
                 (float) s.getDouble("fog-end", plugin.config().defaultFogEnd()));
         var sun = plugin.config().shading();

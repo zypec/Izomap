@@ -19,6 +19,9 @@ permissions:
   izomap.export:
     description: Write a photo to disk as a PNG, and save or copy one from the web editor
     default: op
+  izomap.textures:
+    description: Block textures in photos, where photo.textures.enabled has them on
+    default: true
   izomap.teleport:
     description: Teleport behind a camera with /izocam tp
     default: op

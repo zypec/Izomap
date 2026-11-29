@@ -353,6 +353,9 @@ public final class PhotoManager {
         if (camera.fogEnabled() && !Permissions.fog(player))
             return deny(player, "fog", "on");
 
+        if (camera.textures() && !Permissions.textures(player))
+            return deny(player, "textures", "on");
+
         // The console has no tile allowance to read and every permission.
         if (player instanceof Player shooter && !Permissions.grid(shooter, grid, plugin.config().maxMapTiles())) {
             plugin.messages().send(player, "photo.grid-not-allowed",

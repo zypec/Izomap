@@ -101,11 +101,15 @@ setting:
   ratio: "<white>En boy oranı"
   focus: "<white>Alan derinliği"
   fog: "<white>Sis"
+  textures: "<white>Blok dokuları"
 
 focus:
   "on": "<green>Açık"
 
 fog:
+  "on": "<green>Açık"
+
+textures:
   "on": "<green>Açık"
 
 sky-bodies:
@@ -255,6 +259,8 @@ dialog:
   focus-suggest-near: "En yakın (<blocks>)"
   focus-suggest-median: "Zeminin çoğu (<blocks>)"
   focus-confirm: "<green><bold>Onayla"
+  textures-button: "Dokular: <gray>Kapalı"
+  textures-button-active: "Dokular: <green>Açık ✔"
   thirds-button: "Üçler kuralı: <gray>Kapalı"
   thirds-button-active: "Üçler kuralı: <green>Açık ✔"
   capture: "<bold><green>Fotoğraf çek</green></bold>"
@@ -303,6 +309,7 @@ dialog:
     style-button: "Bir sonraki stil için tıkla. Hızlı küçük çizip büyütür, Keskin her piksele bir ışın atar, Shader gölge, pus, parıltı ve renk ayarı ekler."
     sky-button: "Fotoğrafın arkasındaki gökyüzü; içindeki güneş, ay, yıldızlar ve sis."
     focus-button: "Alan derinliği: bir mesafe net kalır, daha yakını ve uzağı yumuşar."
+    textures-button: "Her bloğu tek bir harita rengi yerine kendi dokusuyla boyar. Yine harita renkleri, kurulacak bir şey yok."
     thirds-button: "Kadraj kurmak için önizlemeye 3x3 bir kılavuz çizer. Fotoğrafa asla çıkmaz."
     photos-button: "Bu kamerayla çekilen fotoğraflar: yeniden adlandır, as, indir, sil ya da yeniden çek."
     capture: "Bu ayarlarla fotoğrafı çeker. Asmak için Fotoğraflar listesini kullan."

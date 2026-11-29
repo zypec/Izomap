@@ -109,8 +109,10 @@ photo:
     enabled: true
     # How much of the biome color is applied. 0.0-1.0.
     strength: 1.0
-  # Paint blocks with the game's textures instead of one map color each.
+  # The game's block textures, for cameras to paint with instead of one map color per block.
+  # Permission: izomap.textures
   textures:
+    # Load them; each camera then has a Textures switch.
     enabled: false
     # "download" fetches the server version's client jar from Mojang once, into cache/; or a jar path.
     source: "download"

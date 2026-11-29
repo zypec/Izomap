@@ -53,7 +53,7 @@ class WaterDepthTest {
         var result = new IsometricRenderer(table).render(
                 FakeChunk.world(MIN_Y, MAX_Y, blocks), geometry, pipeline,
                 Sky.NONE, Shading.NONE, Water.of(spec), BiomeTints.NONE,
-                1, false, null, null, Runnable::run, 1);
+                null, 1, false, null, null, Runnable::run, 1);
         return result.argb()[0];
     }
 

@@ -1,8 +1,10 @@
 # Block textures
 
-A vanilla map gives every block one color: a stone wall is one gray, a field one green. With `photo.textures.enabled` on, Izomap paints each pixel with the texel of the block's own texture that the ray landed on, so planks show their grain, cobblestone its stones and a grass field its blades. The result is still a map: every pixel is snapped to the same 244 colors, and nothing is needed on the players' side.
+A vanilla map gives every block one color: a stone wall is one gray, a field one green. With textures on, Izomap paints each pixel with the texel of the block's own texture that the ray landed on, so planks show their grain, cobblestone its stones and a grass field its blades. The result is still a map: every pixel is snapped to the same 244 colors, and nothing is needed on the players' side.
 
-It is off by default. Close views gain the most; from far away a block is a pixel or two and the texture mostly adds grain, which `dither` keeps smooth.
+Two switches decide it. `photo.textures.enabled` loads the textures on the server; it is off by default. Each camera then has its own **Textures** switch, on the capture screen and on the web editor's bar, so one photo can be textured and the next flat. The switch needs `izomap.textures`, which everyone has unless you take it away; the server setting is the real off switch. A photo remembers whether it was textured, so a retake looks the same.
+
+Close views gain the most; from far away a block is a pixel or two and the texture mostly adds grain, which `dither` keeps smooth.
 
 ### Where the textures come from
 

@@ -93,10 +93,15 @@ public final class RenderService {
      * override takes effect on {@code /izocam reload} rather than on the next restart.
      */
     public void reloadColors() {
-        var next = new IsometricRenderer(BlockColorTable.load(plugin));
-        next.textures(textures);
-        this.renderer = next;
+        this.renderer = new IsometricRenderer(BlockColorTable.load(plugin));
         this.biomeTints = BiomeTints.load(plugin);
+    }
+
+    /**
+     * Whether block textures are loaded, so a camera's switch for them means anything.
+     */
+    public boolean texturesAvailable() {
+        return textures != null;
     }
 
     /**
@@ -140,7 +145,6 @@ public final class RenderService {
 
     private void useTextures(BlockTextures value) {
         this.textures = value;
-        renderer.textures(value);
     }
 
     /**
@@ -160,7 +164,7 @@ public final class RenderService {
         return specFor(camera.anchor(), camera.camYaw(), camera.camPitch(), camera.zoom(),
                 camera.colorFilter(), camera.style(), camera.sky(), camera.skyBodies(),
                 camera.focusEnabled(), camera.focusDistance(), camera.sunYaw(), camera.sunPitch(),
-                camera.fogEnabled(), camera.fogStart(), camera.fogEnd());
+                camera.fogEnabled(), camera.fogStart(), camera.fogEnd(), camera.textures());
     }
 
     /**
@@ -170,7 +174,7 @@ public final class RenderService {
                                ColorFilter colorFilter, PhotoStyle style, SkyOption sky,
                                boolean skyBodies, boolean focusEnabled, double focusDistance,
                                float sunYaw, float sunPitch,
-                               boolean fogEnabled, double fogStart, double fogEnd) {
+                               boolean fogEnabled, double fogStart, double fogEnd, boolean textures) {
         var world = anchor.getWorld();
         var skySpec = skyFor(sky, skyBodies && sky.draws(), world);
         return new CaptureSpec(
@@ -187,7 +191,7 @@ public final class RenderService {
                 style == PhotoStyle.SHADER ? plugin.config().shader() : ShaderSpec.NONE,
                 plugin.config().frameHeight(), plugin.config().frameShift(),
                 plugin.config().supersampling(), plugin.config().maxCaptureArea(),
-                plugin.config().renderDepth());
+                plugin.config().renderDepth(), textures);
     }
 
     /**
@@ -675,6 +679,8 @@ public final class RenderService {
         // Taken now, so a reload part-way through cannot leave half the image on one
         // colour table and half on another.
         var walker = renderer;
+        // Read once, like the renderer: a reload mid-render keeps the textures it began with.
+        var paint = spec.textures() ? textures : null;
         var requestedAt = System.nanoTime();
         return snapshotChunks(world, chunkKeys, minY, maxY,
                 spec.shading().readsLight(), tints.enabled(), cancellation, cache).thenCompose(snapshot -> {
@@ -687,7 +693,7 @@ public final class RenderService {
                     for (var variant : variants)
                         needsDepth |= variant.focus().draws() || variant.fog().draws() || variant.shader().haze() > 0.0;
                     var walked = walker.render(
-                            snapshot, geometry, pipeline, sky, shading, water, tints, supersampling,
+                            snapshot, geometry, pipeline, sky, shading, water, tints, paint, supersampling,
                             needsDepth, progress, cancellation,
                             executor, threads);
                     if (cancellation != null) cancellation.check();

@@ -185,6 +185,15 @@ public final class CameraDialogs {
                     target -> target.style(after(styles, target.style()))));
         }
 
+        // Only where the server has textures loaded: a switch that changes nothing is noise.
+        // Kept for a camera that has it on, as the cycled settings are, so it can be taken off.
+        if (plugin.render().texturesAvailable() && (Permissions.textures(viewer) || camera.textures())) {
+            buttons.add(button("textures-button", plugin.messages().get(
+                            camera.textures() ? "dialog.textures-button-active" : "dialog.textures-button"),
+                    (view, audience) -> applyAndReopen(view, audience, camera,
+                            target -> target.textures(!target.textures()))));
+        }
+
         // The one setting with a screen of its own: it is two questions now (which sky,
         // and what is in it), and a button that cycles cannot ask two.
         if (skyChoices(viewer, camera).size() > 1 || maySeeBodies(viewer, camera) || sunShows(camera)
@@ -915,7 +924,7 @@ public final class CameraDialogs {
         return List.of(camera.aspectRatio(), camera.thirdsGuide(), camera.zoom(),
                 camera.colorFilter(), camera.style(), camera.sky(), camera.skyBodies(),
                 camera.focusEnabled(), camera.focusDistance(), camera.sunYaw(), camera.sunPitch(),
-                camera.fogEnabled(), camera.fogStart(), camera.fogEnd());
+                camera.fogEnabled(), camera.fogStart(), camera.fogEnd(), camera.textures());
     }
 
     /**

@@ -43,6 +43,8 @@ public final class Permissions {
     public static final String EDITOR = "izomap.editor";
     /** Writing a photo out as a PNG. */
     public static final String EXPORT = "izomap.export";
+    /** Block textures in a photo, where the server has them on; they cost no more than flat colors. */
+    public static final String TEXTURES = "izomap.textures";
     /** Teleporting to a camera: off for players by default, it is free travel. */
     public static final String TELEPORT = "izomap.teleport";
     /** The expensive style; {@code FAST} is free. */
@@ -112,6 +114,10 @@ public final class Permissions {
      */
     public static boolean fog(Permissible who) {
         return who.hasPermission(FOG);
+    }
+
+    public static boolean textures(Permissible who) {
+        return who.hasPermission(TEXTURES);
     }
 
     public static boolean filter(Permissible who, ColorFilter filter) {

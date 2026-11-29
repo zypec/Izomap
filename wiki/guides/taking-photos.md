@@ -46,7 +46,7 @@ Low angles do work for horizon shots, with a sky behind the scene: the cathedral
 
 ### The capture screen
 
-Shift + left-click a camera, or `/izocam open <camera>`. Rest the pointer on any button and it says what it does.
+Shift + left-click a camera, or `/izocam open <camera>`. Rest the pointer on any button and it says what it does. Where the server has [block textures](#block-textures) on, a **Textures** button beside the style turns them on for this camera.
 
 | Row | Buttons |
 |---|---|
@@ -55,6 +55,8 @@ Shift + left-click a camera, or `/izocam open <camera>`. Rest the pointer on any
 | 2 | Sky, focus, rule of thirds |
 | 3 | Photos, take photo, pick up camera |
 | 4 | Reset aim |
+
+With textures on the server, **Textures** comes after the style and the rest move along one place.
 
 **Ratio & Layout** opens a screen of its own: the aspect ratios (1:1, 16:9, 4:3, and the portraits 3:4 and 9:16) and the layouts of the one chosen, each with how many maps it spans and its size in pixels. The camera keeps the layout chosen, and so does the web editor; a ratio whose layouts do not hold it starts at its smallest.
 

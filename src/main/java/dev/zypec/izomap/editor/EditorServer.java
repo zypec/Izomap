@@ -551,6 +551,7 @@ public final class EditorServer {
         options.add("frames", frames);
         var may = new JsonObject();
         may.addProperty("fog", Permissions.fog(player));
+        may.addProperty("textures", Permissions.textures(player));
         may.addProperty("focus", Permissions.focus(player));
         may.addProperty("bodies", Permissions.skyBodies(player));
         may.addProperty("export", player.hasPermission(Permissions.EXPORT));
@@ -559,6 +560,7 @@ public final class EditorServer {
         // The sun's sliders change the picture only through shadows or the sun drawn in the sky.
         options.addProperty("sunShadow", plugin.config().shading().sunShadow());
         options.addProperty("sunDrawn", plugin.config().skyBodies().sun());
+        options.addProperty("textures", plugin.render().texturesAvailable());
         return options;
     }
 
@@ -592,6 +594,7 @@ public final class EditorServer {
         out.addProperty("sky", camera.sky().name());
         out.addProperty("bodies", camera.skyBodies());
         out.addProperty("fog", camera.fogEnabled());
+        out.addProperty("textures", camera.textures());
         out.addProperty("fogStart", camera.fogStart());
         out.addProperty("fogEnd", camera.fogEnd());
         out.addProperty("focus", camera.focusEnabled());
@@ -706,7 +709,7 @@ public final class EditorServer {
                 var future = onMain(() -> {
                     var spec = plugin.render().specFor(new Location(world, x, world.getMaxHeight() - 1, z), 0.0f, 90.0f,
                             (float) (plugin.config().frameHeight() / blocks), ColorFilter.ORIGINAL, PhotoStyle.SHARP,
-                            SkyOption.NONE, false, false, 0.0, 135.0f, 60.0f, false, 0.0, 0.0);
+                            SkyOption.NONE, false, false, 0.0, 135.0f, 60.0f, false, 0.0, 0.0, false);
                     return plugin.render().capture(spec, TILE_PIXELS, TILE_PIXELS);
                 });
                 var png = encode(rotateHalf(future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS)));
@@ -830,6 +833,7 @@ public final class EditorServer {
         if (body.has("sky")) camera.sky(SkyOption.fromString(body.get("sky").getAsString(), camera.sky()));
         if (body.has("bodies")) camera.skyBodies(body.get("bodies").getAsBoolean());
         if (body.has("fog")) camera.fogEnabled(body.get("fog").getAsBoolean());
+        if (body.has("textures")) camera.textures(body.get("textures").getAsBoolean());
         if (body.has("fogStart") || body.has("fogEnd"))
             camera.fogRange(body.has("fogStart") ? body.get("fogStart").getAsFloat() : camera.fogStart(),
                     body.has("fogEnd") ? body.get("fogEnd").getAsFloat() : camera.fogEnd());

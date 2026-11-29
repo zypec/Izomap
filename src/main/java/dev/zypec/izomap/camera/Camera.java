@@ -72,6 +72,7 @@ public final class Camera {
      * blocks where it begins and where it is full.
      */
     private boolean fogEnabled;
+    private boolean textures;
     private float fogStart;
     private float fogEnd;
     /**
@@ -312,6 +313,17 @@ public final class Camera {
 
     public boolean fogEnabled() {
         return fogEnabled;
+    }
+
+    /**
+     * Whether photos paint blocks with their textures, where the server has them.
+     */
+    public boolean textures() {
+        return textures;
+    }
+
+    public void textures(boolean textures) {
+        this.textures = textures;
     }
 
     public void fogEnabled(boolean fogEnabled) {

@@ -57,7 +57,7 @@ public final class IsometricRenderer {
      */
     public RenderResult render(WorldSnapshot snapshot, RenderGeometry geo, ColorPipeline pipeline,
                                Sky sky, Shading shading, Water water, BiomeTints tints,
-                               int supersampling, boolean withDepth,
+                               BlockTextures textures, int supersampling, boolean withDepth,
                                CaptureProgress progress, RenderCancellation cancellation,
                                Executor executor, int threads) {
         final var w = geo.widthPx();
@@ -72,7 +72,7 @@ public final class IsometricRenderer {
 
         var bands = Math.max(1, Math.min(threads, h));
         if (bands == 1) {
-            renderBand(snapshot, geo, pipeline, sky, shading, water, tints, samples, progress, cancellation, argb, depth, 0, h);
+            renderBand(snapshot, geo, pipeline, sky, shading, water, tints, textures, samples, progress, cancellation, argb, depth, 0, h);
             return new RenderResult(w, h, argb, depth);
         }
 
@@ -83,9 +83,9 @@ public final class IsometricRenderer {
             final int from = band * rowsPerBand;
             final int to = Math.min(h, from + rowsPerBand);
             pending[band] = CompletableFuture.runAsync(
-                    () -> renderBand(snapshot, geo, pipeline, sky, shading, water, tints, samples, progress, cancellation, argb, depth, from, to), executor);
+                    () -> renderBand(snapshot, geo, pipeline, sky, shading, water, tints, textures, samples, progress, cancellation, argb, depth, from, to), executor);
         }
-        renderBand(snapshot, geo, pipeline, sky, shading, water, tints, samples, progress, cancellation, argb, depth, (bands - 1) * rowsPerBand, h);
+        renderBand(snapshot, geo, pipeline, sky, shading, water, tints, textures, samples, progress, cancellation, argb, depth, (bands - 1) * rowsPerBand, h);
         CompletableFuture.allOf(pending).join();
 
         return new RenderResult(w, h, argb, depth);
@@ -96,7 +96,8 @@ public final class IsometricRenderer {
      */
     private void renderBand(WorldSnapshot snapshot, RenderGeometry geo, ColorPipeline pipeline,
                             Sky sky, Shading shading, Water water, BiomeTints tints,
-                            int samples, CaptureProgress progress, RenderCancellation cancellation,
+                            BlockTextures textures, int samples, CaptureProgress progress,
+                            RenderCancellation cancellation,
                             int[] argb, float[] depth, int yFrom, int yTo) {
         final var w = geo.widthPx();
         final var h = geo.heightPx();
@@ -117,7 +118,6 @@ public final class IsometricRenderer {
         final var total = samples * samples;
         final var hit = new RayHit();
         final var run = new WaterRun();
-        final var textures = this.textures;
         final var models = textures != null ? new ModelCache() : null;
 
         for (var py = yFrom; py < yTo; py++) {
@@ -233,16 +233,6 @@ public final class IsometricRenderer {
             if (progress != null)
                 progress.advance();
         }
-    }
-
-    /**
-     * Block textures to paint with, or null for the flat map colors. Read once per band,
-     * so a render keeps the textures it started with.
-     */
-    private volatile BlockTextures textures;
-
-    public void textures(BlockTextures value) {
-        this.textures = value;
     }
 
     private static final double[] BAYER = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};

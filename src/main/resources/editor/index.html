@@ -913,6 +913,7 @@ const ICON = {
   focus: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5 15.5 9M20.5 12l-6.2.2M16.3 19.3 13 14M7.7 19.3 9.5 13M3.5 12l6 .8M7.7 4.7 11 10"/>',
   style: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>',
   sky: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  textures: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v5.3M14.7 9.3v5.4M9.3 14.7V20"/>',
 };
 /** The filters' glyphs, the site's front page's own, by filter id; one of the server's own gets the plain one. */
 const FILTER_ICONS = {
@@ -939,6 +940,9 @@ const BAR = [
     tip: c => `Color, ${named('filters', c.filter)}: a click goes to the next filter, a right-click shows them all`, click: c => change({filter: nextOf('filters', c.filter)}, 'the color'), box: filterBox, wide: true},
   {id: 'sky', label: c => `${glyph(ICON.sky)}<b>${esc(named('skies', c.sky))}</b>`, tip: c => `Sky, ${named('skies', c.sky)}: a click goes to the next, a right-click lists them`,
     click: c => change({sky: nextOf('skies', c.sky)}, 'the sky'), box: c => listBox('skies', 'sky', c.sky, 'Sky')},
+  {id: 'textures', label: () => `${glyph(ICON.textures)}<b>Textures</b>`, on: c => c.textures, may: c => options.may.textures || c.textures,
+    hidden: c => !options.textures && !c.textures,
+    tip: 'Block textures: a click paints every block with its own texture, or with one map color again', click: c => change({textures: !c.textures}, 'block textures')},
   {id: 'fog', label: () => `${glyph(ICON.fog)}<b>Fog</b>`, on: c => c.fog, may: c => options.may.fog || c.fog,
     tip: 'Fog: a click turns it on or off, a right-click sets how far it begins and ends', click: c => change({fog: !c.fog}, 'fog'), box: fogBox},
   {id: 'sun', label: () => `${glyph(ICON.sun)}<b>Sun</b>`, on: c => c.bodies, may: c => options.may.bodies || c.bodies,
@@ -969,6 +973,7 @@ function bar() {
     el.title = typeof item.tip === 'function' ? item.tip(selected) : item.tip;
     if (item.on) el.setAttribute('aria-pressed', String(!!item.on(selected)));
     el.classList.toggle('shut', !!item.may && !item.may(selected));
+    el.hidden = !!item.hidden && item.hidden(selected);
   }
   if (openLook) drawBox();
 }
@@ -1086,7 +1091,7 @@ function focusBox(c) {
 }
 
 /* --- changes, each remembered as what the camera was before and after it --- */
-const KEPT = ['name', 'x', 'y', 'z', 'yaw', 'pitch', 'zoom', 'ratio', 'layout', 'filter', 'style', 'sky', 'bodies', 'fog', 'fogStart', 'fogEnd',
+const KEPT = ['name', 'x', 'y', 'z', 'yaw', 'pitch', 'zoom', 'ratio', 'layout', 'filter', 'style', 'sky', 'bodies', 'textures', 'fog', 'fogStart', 'fogEnd',
   'focus', 'focusDistance', 'sunYaw', 'sunPitch', 'thirds', 'aimY'];
 function difference(before, after) {
   const was = {}, now = {};

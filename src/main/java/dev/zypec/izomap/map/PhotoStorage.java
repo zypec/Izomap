@@ -163,6 +163,7 @@ public final class PhotoStorage extends YamlStorage {
         cfg.set(base + ".supersampling", spec.supersampling());
         cfg.set(base + ".max-capture-area", spec.maxCaptureArea());
         cfg.set(base + ".render-depth", spec.renderDepth());
+        cfg.set(base + ".textures", spec.textures());
     }
 
     /**
@@ -292,7 +293,8 @@ public final class PhotoStorage extends YamlStorage {
                 readShader(s.getConfigurationSection("shader")),
                 s.getDouble("frame-height", 48.0), s.getDouble("frame-shift", 0.0),
                 s.getInt("supersampling", 1), s.getInt("max-capture-area", 512),
-                s.getInt("render-depth", 64));
+                s.getInt("render-depth", 64),
+                s.getBoolean("textures", false));
     }
 
     /**
