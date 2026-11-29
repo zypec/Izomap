@@ -8,6 +8,7 @@ import dev.zypec.izomap.ui.CameraDialogs;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import io.papermc.paper.event.player.PlayerPickEntityEvent;
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -18,7 +19,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
@@ -126,18 +126,24 @@ public final class CameraListener implements Listener {
     // Nothing hurts a click box: explosions, fire, lava, or a creative player's swing.
     @EventHandler(ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (!(event instanceof EntityDamageByEntityEvent) && cameraOf(event.getEntity()) != null)
+        if (cameraOf(event.getEntity()) != null)
             event.setCancelled(true);
     }
 
-    // Left-click: lower.
+    /**
+     * Left-click: lower.
+     *
+     * <p>Read off the attempt to attack rather than off the damage it would do: an
+     * invisible armor stand, which the click box is, turns every hit away before any
+     * damage event, so a left click on the camera reached nothing.</p>
+     */
     @EventHandler(ignoreCancelled = true)
-    public void onLeftClick(EntityDamageByEntityEvent event) {
-        var camera = cameraOf(event.getEntity());
+    public void onLeftClick(PrePlayerAttackEntityEvent event) {
+        var camera = cameraOf(event.getAttacked());
         if (camera == null) return;
 
         event.setCancelled(true);
-        if (!(event.getDamager() instanceof Player player)) return;
+        var player = event.getPlayer();
 
         if (!Permissions.edit(player, camera)) {
             watch(player, camera);

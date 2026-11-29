@@ -769,6 +769,11 @@ beside the camera's own resolving hologram.
 | Middle-click or shift + left-click | Open the capture dialog |
 | Right-click a block with the camera item | Place a camera there (the item is used) |
 
+A left click is read off `PrePlayerAttackEntityEvent`, the attempt, not off the damage it would do:
+the click box is an invisible armor stand, and an invisible stand turns every hit away before any
+damage event, so with the damage event a left click reached nothing. Every damage to a camera
+entity is cancelled on its own (`CameraListener#onDamage`).
+
 **Only the owner and `izomap.admin` edit** (`Permissions#edit`): anybody else's click opens the
 preview and, once it is open, says whose camera it is (`camera.view-only`); the capture screen's
 pickup button and its confirmation ask the same. The first four rows need the **editor seat** (§5). **The first click only opens the preview:** a player
