@@ -542,6 +542,32 @@ public final class ConfigManager {
     }
 
     /**
+     * Whether blocks are painted with the game's textures rather than a map color each.
+     */
+    public boolean texturesEnabled() {
+        return cfg().getBoolean("photo.textures.enabled", false);
+    }
+
+    /**
+     * {@code download}, or the path of a client jar, relative to the plugin's folder.
+     */
+    public String textureSource() {
+        var source = cfg().getString("photo.textures.source", "download");
+        return source == null || source.isBlank() ? "download" : source;
+    }
+
+    /**
+     * Resource packs laid over the source, in order, relative to the plugin's folder.
+     */
+    public java.util.List<String> texturePacks() {
+        return cfg().getStringList("photo.textures.packs");
+    }
+
+    public double textureDither() {
+        return clamp(cfg().getDouble("photo.textures.dither", 12.0), 0.0, 128.0);
+    }
+
+    /**
      * How water is coloured. {@code DEPTH} by default, which is what vanilla maps do:
      * a flat single blue for both a pond and an ocean was the one thing here that even
      * vanilla does not defend.

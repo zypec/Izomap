@@ -109,6 +109,15 @@ photo:
     enabled: true
     # How much of the biome color is applied. 0.0-1.0.
     strength: 1.0
+  # Paint blocks with the game's textures instead of one map color each.
+  textures:
+    enabled: false
+    # "download" fetches the server version's client jar from Mojang once, into cache/; or a jar path.
+    source: "download"
+    # Resource packs laid over it, as paths in this folder; their textures win.
+    packs: []
+    # Dithering of the textured tones. 0 turns it off. 0-128.
+    dither: 12.0
   # FLAT, DEPTH or TRANSLUCENT.
   water:
     mode: DEPTH

@@ -350,6 +350,14 @@ public final class BiomeTints {
     }
 
     /**
+     * The biome's own color behind {@code index}, what the client multiplies a gray
+     * texture by.
+     */
+    int rgbOf(int index) {
+        return rgb[index];
+    }
+
+    /**
      * How many tints the render may be asked for, which is how long a cache row has to
      * be.
      */

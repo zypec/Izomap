@@ -10,6 +10,7 @@ block-colors | Customizing
 filters | Customizing
 frames | Customizing
 biome-tints | Customizing
+block-textures | Customizing
 messages | Customizing
 performance | Running a server
 faq | Running a server

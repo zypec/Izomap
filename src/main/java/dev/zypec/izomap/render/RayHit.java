@@ -66,6 +66,10 @@ final class RayHit {
      */
     int layers;
     final MapBaseColor[] layerBase = new MapBaseColor[MAX_LAYERS];
+    /**
+     * The block each layer is, for its texture; null for a water column.
+     */
+    final Material[] layerMaterial = new Material[MAX_LAYERS];
     final Face[] layerFace = new Face[MAX_LAYERS];
     final int[] layerTint = new int[MAX_LAYERS];
     /**
@@ -85,6 +89,11 @@ final class RayHit {
     MapBaseColor base;
 
     Face face;
+
+    /**
+     * The block the ray stopped on, for what a texture needs to know of it.
+     */
+    int blockX, blockY, blockZ;
 
     /**
      * How many brightness steps down the face's own shade the surface goes, from the
@@ -113,10 +122,11 @@ final class RayHit {
      * Records a see-through block and returns whether there was room for it. A refusal is
      * the caller's cue to treat the block as opaque, which is what caps the walk.
      */
-    boolean addLayer(MapBaseColor base, Face face, int tint, double coverage) {
+    boolean addLayer(Material material, MapBaseColor base, Face face, int tint, double coverage) {
         if (layers >= MAX_LAYERS)
             return false;
 
+        layerMaterial[layers] = material;
         layerBase[layers] = base;
         layerFace[layers] = face;
         layerTint[layers] = tint;

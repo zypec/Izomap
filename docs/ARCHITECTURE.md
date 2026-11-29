@@ -70,6 +70,9 @@ PhotoKeys ───────────────────────�
   about risky values from its own constructor.
 - **`cameraManager.load()` before `photoManager.load()`.** Photos load from their cache, but a lost
   cache falls back to the source camera.
+- **Block textures load in the background** (`RenderService#loadTextures`, after the biome tints):
+  the first start downloads a client jar and every start decodes its textures, so nothing waits
+  on them; photos are flat until they are in.
 
 ## 3. The render engine
 
@@ -359,6 +362,48 @@ black. The rule: a color that cannot be computed never reaches the image.
 
 **Open:** position-dependent `grass_color_modifier` (swamp noise, dark forest darkening) flattens to
 one color; dry foliage color is unused.
+
+### Block textures (`BlockTextures`, `TextureArchives`, `photo.textures`)
+
+Off by default. With it on, a ray that stops on a block paints the texel it landed on instead of
+the block's map color, shaded by the same face brightness and darkening steps, tinted like the
+client tints it, and snapped (with a 4x4 ordered dither, `photo.textures.dither`) like any blended
+pixel. A textured pixel is never `uniform`, so it always takes `ColorPipeline#blend`.
+
+**Where they come from.** Mojang's textures are not shipped. `TextureArchives` fetches the client
+jar of the server's own version (`Server#getMinecraftVersion`, the latest release if the manifest
+lacks it) from Mojang's manifest once, checks the SHA-1 the manifest gives, and keeps it in
+`cache/`; `source` may name a jar instead, and `packs` lays resource packs over it (later wins,
+per file). `RenderService#loadTextures` reads them off the main thread at enable and on reload;
+until it finishes photos are flat.
+
+**What is resolved** (`BlockTextures`, lazily per material, then per block state for materials
+whose blockstate has more than one variant): the variant matching the state's properties; its
+model's parent chain for the elements (nearest model that has any) and texture variables
+(children win; `{"sprite": ...}` objects read too); per model face the boundary elements of the
+largest area (two of equal size are layered: grass side plus its tinted overlay), else the
+largest set back from the edge (a slab's top), and none under half the face (a button). A tilted
+element is no face. A blockstate list of weighted variants (random rotations) keeps them all and
+`Model#at` picks one by a hash of the position. Multipart blockstates (fences, walls, panes) and
+models without elements (water, chests) stay flat.
+
+**The texel.** The hit point and the entered face's normal are turned back through the variant's
+rotation (y undone first, then x: the client applies x then y), which gives the model face and the
+point on it; the face's (s, t) is read the way the client lays a texture on it by default, and the
+element face's `rotation` turns it. That is exact for full faces, so a log along z shows its rings
+north and south and its bark the right way round (`BlockTexturesTest`); a face `uv` that is not
+the element's own default is ignored. An alpha-0 texel of a cutout face (leaves) is the texture's
+average a shade darker: fancy leaves show more leaves behind.
+
+**Layers** (partial coverage) are too thin to have a face, so a layer takes its model's first
+texture's average (tinted if that face is) instead of its map color; the surface behind it is
+textured as above.
+
+**Cost.** The model of the block a band last stopped on is kept (`ModelCache`): one pixel's samples
+and its neighbours hit the same block, and finding a state's model means reading its whole state
+out of the chunk. With it, on an 11-core M3 Pro with a game client open beside the server, the
+median ray walk of three interleaved runs was 9.87 s textured against 9.91 s flat (1024x640,
+town, 2x sampling) and 7.75 s against 7.50 s (close-up); reading the jar is 3 to 4 s at start.
 
 ### Water (`Water`, `WaterSpec`)
 

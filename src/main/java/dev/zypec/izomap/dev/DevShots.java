@@ -64,6 +64,9 @@ public final class DevShots {
                                 .then(Commands.argument("name", StringArgumentType.word())
                                         .executes(shots::shootOne)))
                         .then(Commands.literal("palettes").executes(shots::palettes))
+                        .then(Commands.literal("textures")
+                                .then(Commands.literal("on").executes(ctx -> shots.textures(true)))
+                                .then(Commands.literal("off").executes(ctx -> shots.textures(false))))
                         .then(Commands.literal("try")
                                 .then(Commands.argument("name", StringArgumentType.word())
                                         .executes(shots::tryMatrix)))
@@ -146,6 +149,15 @@ public final class DevShots {
         private int frames;
         private int skipped;
         private RenderCancellation running;
+    }
+
+    /**
+     * Paints with block textures, or stops, whatever {@code photo.textures.enabled} says;
+     * the loader logs when they are ready.
+     */
+    private int textures(boolean on) {
+        plugin.render().loadTextures(on);
+        return Command.SINGLE_SUCCESS;
     }
 
     /**

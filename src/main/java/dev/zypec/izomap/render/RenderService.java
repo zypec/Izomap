@@ -8,6 +8,7 @@ import org.bukkit.World;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -72,6 +73,10 @@ public final class RenderService {
      * reason.
      */
     private volatile BiomeTints biomeTints = BiomeTints.NONE;
+    /**
+     * Handed to every renderer this service makes; null paints the flat map colors.
+     */
+    private volatile BlockTextures textures;
     private final MapColorConverter converter = new MapColorConverter();
     private final AtomicInteger threadCounter = new AtomicInteger();
 
@@ -88,8 +93,54 @@ public final class RenderService {
      * override takes effect on {@code /izocam reload} rather than on the next restart.
      */
     public void reloadColors() {
-        this.renderer = new IsometricRenderer(BlockColorTable.load(plugin));
+        var next = new IsometricRenderer(BlockColorTable.load(plugin));
+        next.textures(textures);
+        this.renderer = next;
         this.biomeTints = BiomeTints.load(plugin);
+    }
+
+    /**
+     * Reads the block textures {@code photo.textures} asks for, or drops them when it is
+     * off. Off the main thread: the first start downloads a client jar and every start
+     * decodes a thousand pictures. Until it finishes photos are taken flat.
+     */
+    public CompletableFuture<Void> loadTextures() {
+        return loadTextures(plugin.config().texturesEnabled());
+    }
+
+    /**
+     * The same, with the switch given rather than read, for the development tools.
+     */
+    public CompletableFuture<Void> loadTextures(boolean enabled) {
+        if (!enabled) {
+            useTextures(null);
+            return CompletableFuture.completedFuture(null);
+        }
+        var source = plugin.config().textureSource();
+        var packs = List.copyOf(plugin.config().texturePacks());
+        var dither = plugin.config().textureDither();
+        var version = plugin.getServer().getMinecraftVersion();
+        var folder = plugin.getDataFolder();
+        return CompletableFuture.runAsync(() -> {
+            try {
+                var archives = TextureArchives.resolve(source, packs, version, folder, id ->
+                        plugin.messages().info("log.textures-downloading", Placeholder.unparsed("version", id)));
+                var read = BlockTextures.read(archives).withDither(dither);
+                useTextures(read);
+                plugin.messages().info("log.textures-ready",
+                        Placeholder.unparsed("count", String.valueOf(read.textureCount())),
+                        Placeholder.unparsed("source", read.source()));
+            } catch (IOException | RuntimeException ex) {
+                useTextures(null);
+                plugin.messages().warn("log.textures-failed",
+                        Placeholder.unparsed("reason", String.valueOf(ex.getMessage())));
+            }
+        });
+    }
+
+    private void useTextures(BlockTextures value) {
+        this.textures = value;
+        renderer.textures(value);
     }
 
     /**

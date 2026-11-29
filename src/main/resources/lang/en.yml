@@ -365,6 +365,9 @@ log:
   coverage-ready: "<count> block(s) do not fill their cell; rays will see past them and blend."
   biome-tints-ready: "Read grass, foliage and water colors for <count> biome(s) from the server."
   biome-tints-overridden: "Overrode the color of <count> biome(s) (biome-tints.yml)."
+  textures-downloading: "Downloading the <version> client jar from Mojang for block textures (once, into cache/)."
+  textures-ready: "Block textures ready: <count> from <source>."
+  textures-failed: "Could not read block textures (<reason>); photos keep the flat map colors."
   camera-world-missing: "Skipped camera '<camera>': its world is not loaded (<world>)."
 
   risky-frame-shift: "<yellow>photo.frame-shift = <value> moves the frame above the camera. With a level or upward camera no ray reaches the ground and photos come out EMPTY. 0.0 is recommended (the point the camera looks at becomes the center of the frame)."

@@ -65,6 +65,7 @@ izodev shot <name>      # one view
 izodev clicks <name> <n> # n preview-size renders, four a second, turning a step each, timed
 izodev try <name>       # the view in every combination the site's try-it page offers (<name>-*.png)
 izodev palettes         # exports/filters.json: what each filter turns every map color into
+izodev textures on|off  # paint with block textures or not, whatever photo.textures.enabled says
 ```
 
 Each view: `world` (default `world`), `x y z yaw pitch zoom`, `grid` (`8x5` → 1024x640) or `size`

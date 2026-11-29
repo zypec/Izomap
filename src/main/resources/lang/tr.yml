@@ -320,6 +320,9 @@ log:
   coverage-ready: "<count> blok hücresini tam doldurmuyor; ışınlar arkalarını görüp renklerini karıştıracak."
   biome-tints-ready: "<count> biyom için çim, yaprak ve su renkleri sunucudan okundu."
   biome-tints-overridden: "<count> biyomun rengi değiştirildi (biome-tints.yml)."
+  textures-downloading: "Blok dokuları için <version> istemci jar'ı Mojang'dan indiriliyor (bir kez, cache/ klasörüne)."
+  textures-ready: "Blok dokuları hazır: <source> içinden <count> doku."
+  textures-failed: "Blok dokuları okunamadı (<reason>); fotoğraflar düz harita renkleriyle kalıyor."
   camera-world-missing: "'<camera>' kamerası atlandı: dünyası yüklü değil (<world>)."
 
   risky-frame-shift: "<yellow>photo.frame-shift = <value> kadrajı kameranın üstüne taşır. Düz ya da yukarı bakan bir kamerada hiçbir ışın zemine ulaşmaz ve fotoğraflar BOŞ çıkar. 0.0 önerilir (kameranın baktığı nokta kadrajın ortası olur)."

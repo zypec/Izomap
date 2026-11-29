@@ -117,6 +117,8 @@ public final class IsometricRenderer {
         final var total = samples * samples;
         final var hit = new RayHit();
         final var run = new WaterRun();
+        final var textures = this.textures;
+        final var models = textures != null ? new ModelCache() : null;
 
         for (var py = yFrom; py < yTo; py++) {
             if (cancellation != null) cancellation.check();
@@ -125,6 +127,7 @@ public final class IsometricRenderer {
                 var sumDistance = 0.0;
                 var firstId = 0;
                 var uniform = true;
+                var textured = false;
 
                 for (var sy = 0; sy < samples; sy++) {
                     var v = (0.5 - (py + (sy + 0.5) / samples) / h) * spanH;
@@ -169,6 +172,11 @@ public final class IsometricRenderer {
                             // Off the palette like a composite, so the pixel is blended.
                             uniform = false;
                             rgb = water.glinted(pipeline.rgbOf(pipeline.packedIdOf(hit), hit.tint), glint);
+                        } else if (hit.layers == 0 && textures != null
+                                   && (rgb = texturedRgb(textures, models, snapshot, pipeline, hit,
+                                ox, oy, oz, dx, dy, dz)) >= 0) {
+                            uniform = false;
+                            textured = true;
                         } else if (hit.layers == 0) {
                             var id = pipeline.packedIdOf(hit);
                             // The tint travels in the key: two samples of the same block
@@ -184,7 +192,12 @@ public final class IsometricRenderer {
                             // A composited colour is off the palette by definition, so the
                             // pixel has to take the long way out through blend().
                             uniform = false;
-                            rgb = pipeline.compositeRgb(hit);
+                            if (textures != null) {
+                                textured = true;
+                                rgb = texturedComposite(textures, models, snapshot, pipeline, hit, ox, oy, oz, dx, dy, dz);
+                            } else {
+                                rgb = pipeline.compositeRgb(hit);
+                            }
                         }
                         hits++;
                         // Measured from the camera plane, not from where this ray began:
@@ -209,6 +222,9 @@ public final class IsometricRenderer {
                 // value was precomputed; only an averaged pixel runs the stages for real.
                 argb[py * w + px] = uniform
                         ? pipeline.argbOf(firstId & 0xFF, (firstId >> 8) - 1)
+                        : textured && textures.dither() > 0.0
+                        ? pipeline.blend(sumR / hits, sumG / hits, sumB / hits,
+                        (BAYER[(py & 3) * 4 + (px & 3)] / 15.0 - 0.5) * textures.dither())
                         : pipeline.blend(sumR / hits, sumG / hits, sumB / hits);
                 if (depth != null) {
                     depth[py * w + px] = (float) (sumDistance / hits);
@@ -217,6 +233,120 @@ public final class IsometricRenderer {
             if (progress != null)
                 progress.advance();
         }
+    }
+
+    /**
+     * Block textures to paint with, or null for the flat map colors. Read once per band,
+     * so a render keeps the textures it started with.
+     */
+    private volatile BlockTextures textures;
+
+    public void textures(BlockTextures value) {
+        this.textures = value;
+    }
+
+    private static final double[] BAYER = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
+
+    /**
+     * The texel the ray landed on, shaded like the face, or -1 where the block has no
+     * texture for that face.
+     */
+    private static int texturedRgb(BlockTextures textures, ModelCache models, WorldSnapshot snapshot,
+                                   ColorPipeline pipeline, RayHit hit, double ox, double oy, double oz,
+                                   double dx, double dy, double dz) {
+        var model = models.of(textures, snapshot, hit);
+        if (model == null)
+            return -1;
+
+        var face = switch (hit.face) {
+            case TOP -> BlockTextures.UP;
+            case BOTTOM -> BlockTextures.DOWN;
+            case SIDE_X -> dx > 0 ? BlockTextures.WEST : BlockTextures.EAST;
+            case SIDE_Z -> dz > 0 ? BlockTextures.NORTH : BlockTextures.SOUTH;
+        };
+        var rgb = BlockTextures.sample(model, hit.blockX, hit.blockY, hit.blockZ, face,
+                frac(ox + dx * hit.distance - hit.blockX),
+                frac(oy + dy * hit.distance - hit.blockY),
+                frac(oz + dz * hit.distance - hit.blockZ),
+                hit.tint >= 0 ? pipeline.tintRgbOf(hit.tint) : -1);
+        return rgb < 0 ? -1 : BlockTextures.scale(rgb, pipeline.modifierOf(pipeline.packedIdOf(hit)));
+    }
+
+    /**
+     * {@link ColorPipeline#compositeRgb} with textures: a see-through layer is too thin to
+     * have a face, so it is its texture's average, and the surface behind it is the texel
+     * its ray landed on.
+     */
+    private static int texturedComposite(BlockTextures textures, ModelCache models, WorldSnapshot snapshot,
+                                         ColorPipeline pipeline, RayHit hit, double ox, double oy, double oz,
+                                         double dx, double dy, double dz) {
+        var r = 0.0;
+        var g = 0.0;
+        var b = 0.0;
+        var weight = 0.0;
+        for (var i = 0; i < hit.layers; i++) {
+            var id = pipeline.layerPackedId(hit, i);
+            var material = hit.layerMaterial[i];
+            var model = material != null ? textures.model(material) : null;
+            var tint = hit.layerTint[i];
+            var rgb = model != null
+                    ? BlockTextures.scale(BlockTextures.average(model,
+                            tint >= 0 ? pipeline.tintRgbOf(tint) : -1, BlockTextures.tinted(material)),
+                    pipeline.modifierOf(id))
+                    : pipeline.rgbOf(id, tint);
+            var w = hit.layerWeight[i];
+            r += w * ((rgb >> 16) & 0xFF);
+            g += w * ((rgb >> 8) & 0xFF);
+            b += w * (rgb & 0xFF);
+            weight += w;
+        }
+        if (hit.opaque) {
+            var rgb = texturedRgb(textures, models, snapshot, pipeline, hit, ox, oy, oz, dx, dy, dz);
+            if (rgb < 0)
+                rgb = pipeline.rgbOf(pipeline.packedIdOf(hit), hit.tint);
+            var w = hit.transmittance;
+            r += w * ((rgb >> 16) & 0xFF);
+            g += w * ((rgb >> 8) & 0xFF);
+            b += w * (rgb & 0xFF);
+            weight += w;
+        }
+        if (weight <= 0.0)
+            return 0;
+
+        return (channel(r / weight) << 16) | (channel(g / weight) << 8) | channel(b / weight);
+    }
+
+    private static int channel(double value) {
+        return (int) Math.clamp(Math.round(value), 0, 255);
+    }
+
+    /**
+     * The model of the block a band's rays last stopped on. The samples of one pixel and
+     * the pixels beside it land on the same block again and again, and finding its model
+     * means reading its whole state out of the chunk and hashing it.
+     */
+    private static final class ModelCache {
+        private int x, y, z;
+        private Material material;
+        private BlockTextures.Model model;
+
+        BlockTextures.Model of(BlockTextures textures, WorldSnapshot snapshot, RayHit hit) {
+            if (hit.material == material && hit.blockX == x && hit.blockY == y && hit.blockZ == z)
+                return model;
+
+            x = hit.blockX;
+            y = hit.blockY;
+            z = hit.blockZ;
+            material = hit.material;
+            model = textures.variesByState(material)
+                    ? textures.model(material, snapshot.blockDataAt(x, y, z))
+                    : textures.model(material);
+            return model;
+        }
+    }
+
+    private static double frac(double value) {
+        return Math.clamp(value, 0.0, 0.999999);
     }
 
     /**
@@ -307,7 +437,7 @@ public final class IsometricRenderer {
                         var coverage = colorTable.coverageOf(material, face);
                         var tint = tintAt(snapshot, tints, tinted, material, x, y, z);
                         base = resolveBase(snapshot, material, base, x, y, z);
-                        if (coverage >= 1.0f || !out.addLayer(base, face, tint, coverage)) {
+                        if (coverage >= 1.0f || !out.addLayer(material, base, face, tint, coverage)) {
                             surfaceAt(snapshot, shading, material, base, tint,
                                     x, y, z, face, stepX, stepZ, t, out);
                             return;
@@ -358,6 +488,9 @@ public final class IsometricRenderer {
         out.base = base;
         out.tint = tint;
         out.face = face;
+        out.blockX = x;
+        out.blockY = y;
+        out.blockZ = z;
         out.distance = t;
         out.darken = shading.stepsAt(snapshot, colorTable, x, y, z, face, stepX, stepZ);
     }
@@ -403,7 +536,7 @@ public final class IsometricRenderer {
     private boolean closeColumn(WorldSnapshot snapshot, Shading shading, Water water, WaterRun run,
                                 int stepX, int stepZ, RayHit out) {
         if (water.translucent()
-            && out.addLayer(run.base, run.face, run.tint, water.opacity(run.cells))) {
+            && out.addLayer(null, run.base, run.face, run.tint, water.opacity(run.cells))) {
             if (out.layers == 1)
                 out.distance = run.t;
 

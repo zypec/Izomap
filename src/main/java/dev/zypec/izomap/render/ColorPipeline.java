@@ -199,6 +199,27 @@ public final class ColorPipeline {
     }
 
     /**
+     * Brightness of a map byte's shade, 0 to 255.
+     */
+    int modifierOf(int packedId) {
+        return SHADE_BY_ID[packedId & 3].modifier();
+    }
+
+    /**
+     * Map byte of a hit's see-through layer, shaded like the surface behind it.
+     */
+    int layerPackedId(RayHit hit, int layer) {
+        return packedIdOf(hit.layerBase[layer], hit.layerFace[layer], hit.darken);
+    }
+
+    /**
+     * The biome color behind a tint index, for a texture to be multiplied by.
+     */
+    int tintRgbOf(int tint) {
+        return tints.rgbOf(tint);
+    }
+
+    /**
      * Plain palette color of a map byte, before the filter.
      */
     int paletteRgbOf(int packedId) {
@@ -275,5 +296,20 @@ public final class ColorPipeline {
             rgb = filter.apply(rgb);
         }
         return 0xFF000000 | converter.snap(rgb);
+    }
+
+    /**
+     * The same, moving the filtered color by {@code offset} channel steps first: the
+     * ordered dither of a textured pixel, which is off the palette more often than not.
+     */
+    int blend(int r, int g, int b, double offset) {
+        var rgb = (r << 16) | (g << 8) | b;
+        if (!filter.isIdentity()) {
+            rgb = filter.apply(rgb);
+        }
+        var dr = Math.clamp(Math.round(((rgb >> 16) & 0xFF) + offset), 0, 255);
+        var dg = Math.clamp(Math.round(((rgb >> 8) & 0xFF) + offset), 0, 255);
+        var db = Math.clamp(Math.round((rgb & 0xFF) + offset), 0, 255);
+        return 0xFF000000 | converter.snap((int) ((dr << 16) | (dg << 8) | db));
     }
 }

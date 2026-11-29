@@ -72,6 +72,7 @@ public final class Izomap extends JavaPlugin {
         // Datapacks are applied and the registries frozen by the time plugins enable,
         // which is what makes the biome colours safe to read here and not before.
         this.renderService.loadBiomeTints();
+        this.renderService.loadTextures();
         this.mapService = new MapService(this);
         this.previewManager = new PreviewManager(this, renderService, mapService);
         var photoKeys = new PhotoKeys(this);
@@ -137,8 +138,10 @@ public final class Izomap extends JavaPlugin {
         // again, so both have to be rebuilt here.
         this.colorFilters = ColorFilters.load(this);
         this.photoFrames = PhotoFrames.load(this);
-        if (renderService != null)
+        if (renderService != null) {
             renderService.reloadColors();
+            renderService.loadTextures();
+        }
 
         // Visual settings such as the model rotation offset take effect immediately.
         if (cameraManager != null)

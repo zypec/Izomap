@@ -360,6 +360,23 @@ photo.biome-tint.strength:
   range: 0.0 to 1.0
   detail: 1.0 is all of it, 0.5 half way, 0.0 none. With a 244-color palette some biomes look the same at 1.0 and 0.7.
 
+photo.textures.enabled:
+  summary: Paint each pixel with the block's own texture instead of one map color per block.
+  detail: Still the 244 map colors and nothing on the players' side. See [Block textures](#block-textures).
+
+photo.textures.source:
+  summary: Where the textures are read from.
+  detail: '"download" fetches the client jar of the server''s version from Mojang once and keeps it in cache/. Otherwise the path of a client jar, relative to the plugin''s folder.'
+
+photo.textures.packs:
+  summary: Resource packs laid over the source, as paths relative to the plugin's folder.
+  detail: Later packs win over earlier ones and all of them over the source. A pack needs only the textures it changes.
+
+photo.textures.dither:
+  summary: How far a textured pixel may stray from its true color before it is snapped, to hide banding.
+  range: 0 to 128
+  detail: Textures have many more shades than the palette; a little dither turns the steps between them into fine grain. 0 snaps each pixel as it is.
+
 photo.water.mode:
   summary: How water is drawn.
   values: FLAT, DEPTH, TRANSLUCENT
