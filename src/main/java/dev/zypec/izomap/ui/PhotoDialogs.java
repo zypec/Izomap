@@ -73,18 +73,18 @@ public final class PhotoDialogs {
         // A retake needs something to shoot with: the parameters for the shot and a
         // camera to attribute it to. A photo whose camera was picked up has neither.
         if (camera != null && photo.spec() != null) {
-            buttons.add(button(plugin.messages().get("dialog.wall-retake"), photo.id(),
+            buttons.add(button("wall-retake", plugin.messages().get("dialog.wall-retake"), photo.id(),
                     (p, current) -> {
                         photos.retake(p, current, camera);
                         p.closeInventory();
                     }));
         }
         if (!plugin.frames().isEmpty()) {
-            buttons.add(button(plugin.messages().get(
+            buttons.add(button("wall-frame", plugin.messages().get(
                             photo.frameId() == null ? "dialog.wall-frame" : "dialog.wall-frame-change"),
                     photo.id(), (p, current) -> openFrameDialog(p, current)));
         }
-        buttons.add(button(plugin.messages().get("dialog.wall-take-down"), photo.id(),
+        buttons.add(button("wall-take-down", plugin.messages().get("dialog.wall-take-down"), photo.id(),
                 (p, current) -> {
                     photos.unplace(current);
                     plugin.messages().send(p, "map.photo-taken-down",
@@ -131,7 +131,7 @@ public final class PhotoDialogs {
             if (!Permissions.frame(player, frame.id())) continue;
 
             var current = frame.id().equals(photo.frameId());
-            buttons.add(button(plugin.messages().get(
+            buttons.add(button("frame-option", plugin.messages().get(
                             current ? "dialog.frame-option-active" : "dialog.frame-option",
                             Placeholder.component("frame", photos.frameName(frame.id()))),
                     photo.id(), (p, photoNow) -> {
@@ -146,13 +146,13 @@ public final class PhotoDialogs {
             return;
         }
         if (photo.frameId() != null) {
-            buttons.add(button(plugin.messages().get("dialog.frame-remove"), photo.id(),
+            buttons.add(button("frame-remove", plugin.messages().get("dialog.frame-remove"), photo.id(),
                     (p, photoNow) -> {
                         photos.applyFrame(p, photoNow, null);
                         openWallDialogLater(p, photoNow.id());
                     }));
         }
-        buttons.add(button(plugin.messages().get("dialog.frame-back"), photo.id(),
+        buttons.add(button("frame-back", plugin.messages().get("dialog.frame-back"), photo.id(),
                 (p, photoNow) -> openWallDialog(p, photoNow)));
 
         Dialog dialog = Dialog.create(builder -> builder.empty()
@@ -180,8 +180,9 @@ public final class PhotoDialogs {
      * copy, and a retake or a reframe may have replaced it since. The permission is
      * checked again on the way through, because a screen can stay open for a while.
      */
-    private ActionButton button(Component label, UUID photoId, BiConsumer<Player, Photo> action) {
+    private ActionButton button(String tooltip, Component label, UUID photoId, BiConsumer<Player, Photo> action) {
         return ActionButton.builder(label)
+                .tooltip(tooltip != null ? plugin.messages().get("dialog.tooltip." + tooltip) : null)
                 .action(DialogAction.customClick((view, audience) -> {
                     if (!(audience instanceof Player player)) return;
 

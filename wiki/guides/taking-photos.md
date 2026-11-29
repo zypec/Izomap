@@ -46,7 +46,7 @@ Low angles do work for horizon shots, with a sky behind the scene: the cathedral
 
 ### The capture screen
 
-Shift + left-click a camera, or `/izocam open <camera>`.
+Shift + left-click a camera, or `/izocam open <camera>`. Rest the pointer on any button and it says what it does.
 
 | Row | Buttons |
 |---|---|

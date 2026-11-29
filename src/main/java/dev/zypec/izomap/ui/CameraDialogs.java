@@ -161,7 +161,7 @@ public final class CameraDialogs {
         // The ratio and the layout are one question, how the photo is cut, asked on a
         // screen of their own: the ratios and the layouts of the one chosen.
         var layout = GridLayouts.chosenFor(viewer, camera, plugin.config().maxMapTiles());
-        buttons.add(button(plugin.messages().get("dialog.frame-button",
+        buttons.add(button("frame-button", plugin.messages().get("dialog.frame-button",
                         Placeholder.unparsed("ratio", camera.aspectRatio().label()),
                         Placeholder.unparsed("grid", layout.label())),
                 (view, audience) -> applyAndOpen(view, audience, camera,
@@ -189,7 +189,7 @@ public final class CameraDialogs {
         // and what is in it), and a button that cycles cannot ask two.
         if (skyChoices(viewer, camera).size() > 1 || maySeeBodies(viewer, camera) || sunShows(camera)
             || maySeeFog(viewer, camera)) {
-            buttons.add(button(plugin.messages().get("dialog.sky-button",
+            buttons.add(button("sky-button", plugin.messages().get("dialog.sky-button",
                             Placeholder.component("value", plugin.messages().getOr(
                                     "sky." + camera.sky().name(), camera.sky().name()))),
                     (view, audience) -> applyAndOpen(view, audience, camera,
@@ -200,19 +200,19 @@ public final class CameraDialogs {
         // same reason the cycled settings are: an effect nobody can see is an effect
         // nobody can take off, and every capture would keep paying for it.
         if (Permissions.focus(viewer) || camera.focusEnabled()) {
-            buttons.add(button(plugin.messages().get(
+            buttons.add(button("focus-button", plugin.messages().get(
                             camera.focusEnabled() ? "dialog.focus-button-active" : "dialog.focus-button"),
                     (view, audience) -> applyAndOpen(view, audience, camera,
                             (player, name) -> openFocusDialog(player, camera, name))));
         }
 
-        buttons.add(button(plugin.messages().get(
+        buttons.add(button("thirds-button", plugin.messages().get(
                         camera.thirdsGuide() ? "dialog.thirds-button-active" : "dialog.thirds-button"),
                 (view, audience) -> applyAndReopen(view, audience, camera,
                         target -> target.thirdsGuide(!target.thirdsGuide()))));
         // Counted the way the list it opens is filled, so the two never disagree: an
         // admin shooting somebody else's camera owns the photos they take with it.
-        buttons.add(button(plugin.messages().get("dialog.photos-button",
+        buttons.add(button("photos-button", plugin.messages().get("dialog.photos-button",
                         Placeholder.unparsed("count", String.valueOf(
                                 photoManager.takenWith(viewer.getUniqueId(), camera.name()).size()))),
                 (view, audience) -> applyAndRun(view, audience, camera, player -> openPhotoList(player, camera))));
@@ -220,15 +220,15 @@ public final class CameraDialogs {
         // A full camera keeps the button, so the row does not reshuffle, but says what
         // it would do instead of doing it.
         var full = photoManager.atLimit(viewer, camera);
-        buttons.add(button(plugin.messages().get(full ? "dialog.capture-full" : "dialog.capture",
+        buttons.add(button(full ? "capture-full" : "capture", plugin.messages().get(full ? "dialog.capture-full" : "dialog.capture",
                         Placeholder.unparsed("limit", String.valueOf(photoManager.limitFor(viewer)))),
                 (view, audience) -> onCapture(view, audience, camera)));
 
         if (Permissions.edit(viewer, camera))
-            buttons.add(button(plugin.messages().get("dialog.pickup-button"),
+            buttons.add(button("pickup-button", plugin.messages().get("dialog.pickup-button"),
                     (view, audience) -> applyAndRun(view, audience, camera,
                             player -> openPickupDialog(player, camera))));
-        buttons.add(button(plugin.messages().get("dialog.reset-button"),
+        buttons.add(button("reset-button", plugin.messages().get("dialog.reset-button"),
                 (view, audience) -> applyAndRun(view, audience, camera,
                         player -> resetAiming(player, camera))));
         return buttons;
@@ -274,7 +274,7 @@ public final class CameraDialogs {
         List<ActionButton> buttons = new ArrayList<>();
         var scene = camera.sceneDepth();
 
-        buttons.add(button(plugin.messages().get(
+        buttons.add(button("focus-button", plugin.messages().get(
                         camera.focusEnabled() ? "dialog.focus-button-active" : "dialog.focus-button"),
                 (view, audience) -> onFocusScreen(view, audience, camera, this::toggleFocus,
                         p -> openFocusDialog(p, camera, photoName))));
@@ -293,7 +293,7 @@ public final class CameraDialogs {
         } else {
             body.add(DialogBody.plainMessage(plugin.messages().get("dialog.focus-body-off"), width));
         }
-        buttons.add(button(plugin.messages().get("dialog.focus-confirm"),
+        buttons.add(button("focus-confirm", plugin.messages().get("dialog.focus-confirm"),
                 (view, audience) -> onFocusScreen(view, audience, camera, target -> {
                 }, p -> openCaptureDialog(p, camera, photoName))));
 
@@ -308,7 +308,7 @@ public final class CameraDialogs {
 
     private ActionButton focusSuggestion(String key, double distance, float limit, Camera camera, String photoName) {
         var blocks = (int) Math.max(1, Math.min(Math.round(distance), limit));
-        return button(plugin.messages().get(key, Placeholder.unparsed("blocks", String.valueOf(blocks))),
+        return button(key.substring("dialog.".length()), plugin.messages().get(key, Placeholder.unparsed("blocks", String.valueOf(blocks))),
                 (view, audience) -> onFocusScreen(view, audience, camera, target -> target.focusDistance(blocks),
                         p -> openFocusDialog(p, camera, photoName)));
     }
@@ -379,7 +379,7 @@ public final class CameraDialogs {
         List<ActionButton> buttons = new ArrayList<>();
         for (SkyOption option : skyChoices(player, camera)) {
             var current = option == camera.sky();
-            buttons.add(button(plugin.messages().get(
+            buttons.add(button("sky-option", plugin.messages().get(
                             current ? "dialog.sky-option-active" : "dialog.sky-option",
                             Placeholder.component("value", plugin.messages().getOr(
                                     "sky." + option.name(), option.name()))),
@@ -390,14 +390,14 @@ public final class CameraDialogs {
         // Nothing to carry the bodies on a transparent sky, so the switch is not offered
         // there; the body line says why.
         if (camera.sky().draws() && maySeeBodies(player, camera)) {
-            buttons.add(button(plugin.messages().get(camera.skyBodies()
+            buttons.add(button("sky-bodies", plugin.messages().get(camera.skyBodies()
                             ? "dialog.sky-bodies-active" : "dialog.sky-bodies"),
                     (view, audience) -> onSkyScreen(view, audience, camera,
                             target -> target.skyBodies(!target.skyBodies()),
                             p -> openSkyDialog(p, camera, photoName))));
         }
         if (maySeeFog(player, camera)) {
-            buttons.add(button(plugin.messages().get(camera.fogEnabled()
+            buttons.add(button("fog-button", plugin.messages().get(camera.fogEnabled()
                             ? "dialog.fog-button-active" : "dialog.fog-button"),
                     (view, audience) -> onSkyScreen(view, audience, camera,
                             target -> target.fogEnabled(!target.fogEnabled()),
@@ -406,7 +406,7 @@ public final class CameraDialogs {
         var scene = camera.sceneDepth();
         var fogLimit = (float) Math.ceil(plugin.render().focusRange(camera).limit());
         if (camera.fogEnabled() && scene != null && scene.deep()) {
-            buttons.add(button(plugin.messages().get("dialog.fog-suggest",
+            buttons.add(button("fog-suggest", plugin.messages().get("dialog.fog-suggest",
                             Placeholder.unparsed("start", String.valueOf(scene.suggestedStart())),
                             Placeholder.unparsed("end", String.valueOf(
                                     (int) Math.min(scene.suggestedEnd(), fogLimit)))),
@@ -417,21 +417,21 @@ public final class CameraDialogs {
         }
         if (sunShows(camera)) {
             if (plugin.config().shading().sunShadow()) {
-                buttons.add(button(plugin.messages().get("dialog.sun-suggest-side"),
+                buttons.add(button("sun-suggest-side", plugin.messages().get("dialog.sun-suggest-side"),
                         (view, audience) -> onSkyScreen(view, audience, camera, target -> {
                             target.sunYaw(target.camYaw() + SIDE_LIGHT);
                             target.sunPitch(SIDE_LIGHT_HEIGHT);
                         }, p -> openSkyDialog(p, camera, photoName))));
             }
             if (camera.skyBodies()) {
-                buttons.add(button(plugin.messages().get("dialog.sun-suggest-frame"),
+                buttons.add(button("sun-suggest-frame", plugin.messages().get("dialog.sun-suggest-frame"),
                         (view, audience) -> onSkyScreen(view, audience, camera, target -> {
                             target.sunYaw(target.camYaw() + 180.0f);
                             target.sunPitch(inFrameHeight(target));
                         }, p -> openSkyDialog(p, camera, photoName))));
             }
         }
-        buttons.add(button(plugin.messages().get("dialog.sky-confirm"),
+        buttons.add(button("sky-confirm", plugin.messages().get("dialog.sky-confirm"),
                 (view, audience) -> onSkyScreen(view, audience, camera, target -> {
                 }, p -> openCaptureDialog(p, camera, photoName))));
 
@@ -607,7 +607,7 @@ public final class CameraDialogs {
         for (AspectRatio ratio : choices(List.of(AspectRatio.values()), camera.aspectRatio(),
                 allowed -> Permissions.ratio(player, allowed))) {
             var current = ratio == camera.aspectRatio();
-            buttons.add(button(plugin.messages().get(current ? "dialog.ratio-button-active" : "dialog.ratio-button",
+            buttons.add(button("ratio-button", plugin.messages().get(current ? "dialog.ratio-button-active" : "dialog.ratio-button",
                             Placeholder.unparsed("ratio", ratio.label())),
                     (view, audience) -> onPlayer(audience, p -> {
                         apply(p, camera, target -> target.aspectRatio(ratio));
@@ -617,7 +617,7 @@ public final class CameraDialogs {
         var chosen = GridLayouts.chosenFor(player, camera, plugin.config().maxMapTiles());
         for (var option : GridLayouts.allowedFor(player, camera.aspectRatio(), plugin.config().maxMapTiles())) {
             var current = option.label().equals(chosen.label());
-            buttons.add(button(plugin.messages().get(current ? "dialog.layout-button-active" : "dialog.layout-button",
+            buttons.add(button("layout-button", plugin.messages().get(current ? "dialog.layout-button-active" : "dialog.layout-button",
                             Placeholder.unparsed("grid", option.label()),
                             Placeholder.unparsed("count", String.valueOf(option.tileCount())),
                             Placeholder.unparsed("wpx", String.valueOf(option.widthPx())),
@@ -628,11 +628,11 @@ public final class CameraDialogs {
                         openFrameDialog(p, camera, photoName);
                     })));
         }
-        buttons.add(button(plugin.messages().get("dialog.frame-confirm"),
+        buttons.add(button("frame-confirm", plugin.messages().get("dialog.frame-confirm"),
                 (view, audience) -> onPlayer(audience, p -> openCaptureDialog(p, camera, photoName))));
         Dialog dialog = Dialog.create(builder -> builder.empty()
-                .base(DialogBase.builder(plugin.messages().get("dialog.frame-title"))
-                        .body(List.of(DialogBody.plainMessage(plugin.messages().get("dialog.frame-body"), width)))
+                .base(DialogBase.builder(plugin.messages().get("dialog.layout-title"))
+                        .body(List.of(DialogBody.plainMessage(plugin.messages().get("dialog.layout-body"), width)))
                         .build())
                 .type(DialogType.multiAction(buttons, cancelButton(), COLUMNS)));
         player.showDialog(dialog);
@@ -648,7 +648,8 @@ public final class CameraDialogs {
                                      String valueName, Consumer<Camera> advance) {
         var label = plugin.messages().get(labelKey, Placeholder.component("value",
                 plugin.messages().getOr(valuePrefix + valueName, valueName)));
-        return button(label, (view, audience) -> applyAndReopen(view, audience, camera, advance));
+        return button(labelKey.substring("dialog.".length()), label,
+                (view, audience) -> applyAndReopen(view, audience, camera, advance));
     }
 
     /**
@@ -720,22 +721,22 @@ public final class CameraDialogs {
         if (shown.isEmpty()) {
             // A multi-action dialog needs at least one button, and "go back and shoot
             // one" is the only thing left to do here anyway.
-            buttons.add(button(plugin.messages().get("dialog.photos-back"),
+            buttons.add(button("photos-back", plugin.messages().get("dialog.photos-back"),
                     (view, audience) -> onPlayer(audience, p -> openCaptureDialog(p, camera))));
         }
         for (var photo : shown) {
-            buttons.add(button(plugin.messages().get("dialog.photo-name",
+            buttons.add(button("photo-name", plugin.messages().get("dialog.photo-name",
                             Placeholder.unparsed("name", photo.name())),
                     (view, audience) -> onPhoto(audience, photo.id(),
                             (p, current) -> openRenameDialog(p, camera, current))));
-            buttons.add(button(plugin.messages().get(
+            buttons.add(button(photo.isPlaced() ? "photo-unplace" : "photo-place", plugin.messages().get(
                             photo.isPlaced() ? "dialog.photo-unplace" : "dialog.photo-place"),
                     (view, audience) -> onPhoto(audience, photo.id(),
                             (p, current) -> togglePlacement(p, camera, current))));
-            buttons.add(button(plugin.messages().get("dialog.photo-delete"),
+            buttons.add(button("photo-delete", plugin.messages().get("dialog.photo-delete"),
                     (view, audience) -> onPhoto(audience, photo.id(),
                             (p, current) -> openDeleteDialog(p, camera, current))));
-            buttons.add(button(plugin.messages().get("dialog.photo-retake"),
+            buttons.add(button("photo-retake", plugin.messages().get("dialog.photo-retake"),
                     (view, audience) -> onPhoto(audience, photo.id(), (p, current) -> {
                         photoManager.retake(p, current, camera);
                         openPhotoList(p, camera);
@@ -781,9 +782,9 @@ public final class CameraDialogs {
                                 Placeholder.unparsed("count", String.valueOf(photos))))))
                         .build())
                 .type(DialogType.multiAction(List.of(
-                        button(plugin.messages().get("dialog.pickup-confirm"),
+                        button("pickup-confirm", plugin.messages().get("dialog.pickup-confirm"),
                                 (view, audience) -> onPlayer(audience, p -> pickUp(p, camera))),
-                        button(plugin.messages().get("dialog.pickup-cancel"),
+                        button(null, plugin.messages().get("dialog.pickup-cancel"),
                                 (view, audience) -> onPlayer(audience,
                                         p -> openCaptureDialog(p, camera)))), cancelButton(), 2)));
 
@@ -817,7 +818,7 @@ public final class CameraDialogs {
                                 .initial(photo.name()).width(220).build()))
                         .build())
                 .type(DialogType.multiAction(List.of(
-                        button(plugin.messages().get("dialog.rename-confirm"), (view, audience) -> {
+                        button("rename-confirm", plugin.messages().get("dialog.rename-confirm"), (view, audience) -> {
                             var name = view.getText(INPUT_RENAME);
                             onPhoto(audience, photo.id(), (p, current) -> {
                                 if (name == null || name.isBlank()) {
@@ -842,14 +843,14 @@ public final class CameraDialogs {
                                 Placeholder.unparsed("name", photo.name())))))
                         .build())
                 .type(DialogType.multiAction(List.of(
-                        button(plugin.messages().get("dialog.delete-confirm"),
+                        button("delete-confirm", plugin.messages().get("dialog.delete-confirm"),
                                 (view, audience) -> onPhoto(audience, photo.id(), (p, current) -> {
                                     photoManager.delete(current);
                                     plugin.messages().send(p, "map.photo-deleted",
                                             Placeholder.unparsed("name", current.name()));
                                     openPhotoList(p, camera);
                                 })),
-                        button(plugin.messages().get("dialog.delete-cancel"),
+                        button(null, plugin.messages().get("dialog.delete-cancel"),
                                 (view, audience) -> onPhoto(audience, photo.id(),
                                         (p, current) -> openPhotoList(p, camera)))), cancelButton(), 2)));
 
@@ -972,8 +973,14 @@ public final class CameraDialogs {
 
     // --- helpers ---
 
-    private ActionButton button(Component label, ButtonAction action) {
+    /**
+     * A button with a click and, unless {@code tooltip} is null, the line under
+     * {@code dialog.tooltip.} the client shows while the pointer rests on it: what the
+     * button does, which a label of two words cannot say.
+     */
+    private ActionButton button(String tooltip, Component label, ButtonAction action) {
         return ActionButton.builder(label)
+                .tooltip(tooltip != null ? plugin.messages().get("dialog.tooltip." + tooltip) : null)
                 .action(DialogAction.customClick(action::run, ClickCallback.Options.builder().build()))
                 .build();
     }
