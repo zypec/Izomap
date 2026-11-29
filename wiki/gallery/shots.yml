@@ -28,8 +28,13 @@ shots:
   # The try-it page: /izodev try <view> shoots a view in every combination (wiki/gallery/try/). Its
   # four scenes are the web editor's modes: top (straight down), try (Photo: the town at the default
   # tilt), portrait (the cathedral nearly level, 3:4, the sun set where the frame holds it) and
-  # square (the town, 1:1). Each focus is where the middle of its frame meets the ground.
+  # square (the town, 1:1). Each focus is where the middle of its frame meets the ground. The -tx
+  # views are the same four with block textures, for the page's Textures switch.
   top: {x: 60, y: 220, z: -130, yaw: 0, pitch: 90, zoom: 0.25, size: 1024x576, filter: ORIGINAL, fog-start: 100, fog-end: 400, focus: 145}
   try: {x: -65.02, y: 157.42, z: -87.60, yaw: -106.41, pitch: 6, zoom: 0.36, size: 1024x576, filter: ORIGINAL, fog-start: 250, fog-end: 1400, focus: 240}
   portrait: {x: -68.8, y: 172, z: -100.4, yaw: -106.41, pitch: 3, zoom: 0.62, size: 576x768, filter: ORIGINAL, sun-yaw: 110, sun-pitch: 28, fog-start: 250, fog-end: 1400, focus: 230}
   square: {x: -6.28, y: 138.09, z: -123.72, yaw: 45, pitch: 35, zoom: 0.42, size: 768x768, filter: ORIGINAL, fog-start: 150, fog-end: 600, focus: 120}
+  top-tx: {x: 60, y: 220, z: -130, yaw: 0, pitch: 90, zoom: 0.25, size: 1024x576, filter: ORIGINAL, fog-start: 100, fog-end: 400, focus: 145, textures: true}
+  try-tx: {x: -65.02, y: 157.42, z: -87.60, yaw: -106.41, pitch: 6, zoom: 0.36, size: 1024x576, filter: ORIGINAL, fog-start: 250, fog-end: 1400, focus: 240, textures: true}
+  portrait-tx: {x: -68.8, y: 172, z: -100.4, yaw: -106.41, pitch: 3, zoom: 0.62, size: 576x768, filter: ORIGINAL, sun-yaw: 110, sun-pitch: 28, fog-start: 250, fog-end: 1400, focus: 230, textures: true}
+  square-tx: {x: -6.28, y: 138.09, z: -123.72, yaw: 45, pitch: 35, zoom: 0.42, size: 768x768, filter: ORIGINAL, fog-start: 150, fog-end: 600, focus: 120, textures: true}

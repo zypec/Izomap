@@ -52,10 +52,13 @@ main{padding-bottom:56px}
 
 /* The picture, at its scene's own ratio: always as tall as a 16:9 frame, narrower for a portrait or a square. */
 .stage{position:relative;aspect-ratio:16/9;width:100%;margin:0 auto;border-radius:18px;overflow:hidden;background:#0b0b0c;
-  transition:width .45s cubic-bezier(.65,0,.25,1)}
+  transition:width .45s cubic-bezier(.65,0,.25,1),height .45s cubic-bezier(.65,0,.25,1)}
 .stage .checker{position:absolute;inset:0;background:conic-gradient(#1d1d20 25%,#141416 0 50%,#1d1d20 0 75%,#141416 0) 0 0/22px 22px}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;transition:opacity .32s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-.stage canvas.back{opacity:0;transform:scale(1.012)}
+/* Drawn at a whole number of device pixels per map pixel (see fit()), so the dither of a sky stays an even
+   checker; a crossfade only, since a picture growing into place resamples that checker every frame. */
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transition:opacity .32s ease}
+.stage canvas.smooth{image-rendering:auto}
+.stage canvas.back{opacity:0}
 .stage .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .stage .flash.on{animation:flash .42s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
@@ -155,6 +158,8 @@ main{padding-bottom:56px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9h11M7 13h13M3 17h12"/><path d="M15 9a3.5 3.5 0 1 1 3.2 3.5"/></svg><span class="word">Fog</span></button>
       <button type="button" id="bodies" aria-pressed="true" title="Sun, moon and stars">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span class="word">Sun</span></button>
+      <button type="button" id="textures" aria-pressed="false" title="Block textures">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v5.3M14.7 9.3v5.4M9.3 14.7V20"/></svg><span class="word">Textures</span></button>
       <button type="button" id="focus" aria-pressed="false" title="Depth of field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5 15.5 9M20.5 12l-6.2.2M16.3 19.3 13 14M7.7 19.3 9.5 13M3.5 12l6 .8M7.7 4.7 11 10"/></svg><span class="word">Focus</span></button>
     </div>
@@ -181,7 +186,7 @@ main{padding-bottom:56px}
   </section>
 
   <div class="notes">
-    <div><b>Shot on a server</b>Each scene, sky, style, fog and focus setting is a photo the plugin took on the development server. Nothing is faked here.</div>
+    <div><b>Shot on a server</b>Each scene, sky, style, fog, focus and texture setting is a photo the plugin took on the development server. Nothing is faked here.</div>
     <div><b>Scenes and filters</b>The scenes are the web editor's modes, each at its own ratio: Top straight down, Photo at the default tilt in 16:9, Portrait nearly level in 3:4, Square in 1:1. A filter is the plugin's own table from each map color to its filtered one, applied to the photo.</div>
     <div><b>On a wall</b>In the game the photo is printed onto maps, from a single one to a 16x9 mural, with no resource pack. <a href="wiki/#taking-photos">How to take one</a>.</div>
   </div>
@@ -221,17 +226,19 @@ const ICONS = {
   NOIR: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
 };
 
-const state = {scene: 'photo', style: 'sharp', sky: 'dusk', bodies: true, fog: true, focus: false, filter: 'ORIGINAL'};
+const state = {scene: 'photo', style: 'sharp', sky: 'dusk', bodies: true, fog: true, focus: false, textures: false, filter: 'ORIGINAL'};
 const sceneOf = s => SCENES.find(sc => sc.id === s.scene);
+/** A scene with block textures is a matrix of its own, under the scene's prefix and -tx. */
+const prefixOf = s => sceneOf(s).prefix + (s.textures ? '-tx' : '');
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 let front = $('front'), back = $('back');
 let palettes = null, drawn = 0;
 
 /** The file the plugin wrote for a combination; a transparent sky carries neither bodies nor fog. */
-const shot = s => `${sceneOf(s).prefix}-${s.style}-${s.sky}${s.sky !== 'none' && s.bodies ? '-b' : ''}${s.sky !== 'none' && s.fog ? '-fog' : ''}${s.focus ? '-dof' : ''}`;
+const shot = s => `${prefixOf(s)}-${s.style}-${s.sky}${s.sky !== 'none' && s.bodies ? '-b' : ''}${s.sky !== 'none' && s.fog ? '-fog' : ''}${s.focus ? '-dof' : ''}`;
 /** The same view against no sky, whose holes say which pixels are sky: a filter leaves the sky alone. */
-const maskOf = s => `${sceneOf(s).prefix}-${s.style}-none${s.focus ? '-dof' : ''}`;
+const maskOf = s => `${prefixOf(s)}-${s.style}-none${s.focus ? '-dof' : ''}`;
 
 const images = new Map();
 function image(name) {
@@ -285,9 +292,7 @@ async function show() {
   if (ticket !== drawn) return;
   stage.classList.remove('loading');
   const {w, h} = sceneOf(state);
-  // Always as tall as a 16:9 frame of the same width, so changing scenes keeps the controls where they were.
-  stage.style.aspectRatio = `${w} / ${h}`;
-  stage.style.width = `min(100%, ${(900 / 16) * (w / h)}%)`;
+  fit();
   if (back.width !== w || back.height !== h) { back.width = w; back.height = h; }
   const ctx = back.getContext('2d');
   ctx.clearRect(0, 0, w, h);
@@ -303,10 +308,28 @@ async function show() {
   warm();
 }
 
+/**
+ * Sizes the stage to the scene: no taller than a 16:9 frame of the camera's width, so changing scenes keeps the
+ * controls where they were, and at a whole number of device pixels per map pixel. A map photo is pixel art
+ * dithered in 4x4 cells; scaled by 2.15 some pixels come out two device pixels wide and some three, and the
+ * checker of a sky turns into stripes. Only a screen too small for one device pixel per map pixel scales
+ * smoothly instead.
+ */
+function fit() {
+  const {w, h} = sceneOf(state), camera = stage.parentElement, style = getComputedStyle(camera);
+  const width = camera.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const fits = Math.min(width / w, width * 9 / 16 / h), ratio = devicePixelRatio || 1;
+  const whole = Math.floor(fits * ratio + 1e-6), scale = whole >= 1 ? whole / ratio : fits;
+  stage.style.aspectRatio = 'auto';
+  stage.style.width = `${w * scale}px`;
+  stage.style.height = `${h * scale}px`;
+  for (const canvas of [front, back]) canvas.classList.toggle('smooth', whole < 1);
+}
+
 const label = (list, id) => list.find(([key]) => key === id)[1];
 function describe() {
   return `${sceneOf(state).text} in the ${label(SKIES, state.sky).toLowerCase()} sky, ${label(STYLES, state.style)} style, `
-    + `${label(FILTERS, state.filter)} filter${state.fog && state.sky !== 'none' ? ', with fog' : ''}${state.focus ? ', with depth of field' : ''}`;
+    + `${label(FILTERS, state.filter)} filter${state.textures ? ', with block textures' : ''}${state.fog && state.sky !== 'none' ? ', with fog' : ''}${state.focus ? ', with depth of field' : ''}`;
 }
 function readout() {
   $('r-style').textContent = label(STYLES, state.style);
@@ -324,6 +347,7 @@ function warm() {
   image(shot({...state, fog: !state.fog}));
   image(shot({...state, focus: !state.focus}));
   image(shot({...state, bodies: !state.bodies}));
+  image(shot({...state, textures: !state.textures}));
   for (const sc of SCENES) image(shot({...state, scene: sc.id}));
 }
 
@@ -332,6 +356,7 @@ function set(change) {
   $('fog').setAttribute('aria-pressed', String(state.fog));
   $('bodies').setAttribute('aria-pressed', String(state.bodies));
   $('focus').setAttribute('aria-pressed', String(state.focus));
+  $('textures').setAttribute('aria-pressed', String(state.textures));
   $('fog').disabled = $('bodies').disabled = state.sky === 'none';
   $('style-name').textContent = label(STYLES, state.style);
   $('sky-name').textContent = label(SKIES, state.sky);
@@ -342,6 +367,7 @@ function set(change) {
 $('fog').onclick = () => set({fog: !state.fog});
 $('bodies').onclick = () => set({bodies: !state.bodies});
 $('focus').onclick = () => set({focus: !state.focus});
+$('textures').onclick = () => set({textures: !state.textures});
 $('sky').onclick = () => {
   const i = SKIES.findIndex(([key]) => key === state.sky);
   set({sky: SKIES[(i + 1) % SKIES.length][0]});
@@ -401,7 +427,7 @@ filterButtons.forEach(b => b.onclick = () => {
   b.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'smooth'});
   set({filter: b.dataset.f});
 });
-addEventListener('resize', () => { place(); centre(); });
+addEventListener('resize', () => { place(); centre(); fit(); });
 
 /* The shutter: a flash, and the photo as it stands lands in the corner, ready to save. */
 let last = null;

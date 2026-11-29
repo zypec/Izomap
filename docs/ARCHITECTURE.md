@@ -774,8 +774,9 @@ beside the camera's own resolving hologram.
 | Right-click a block with the camera item | Place a camera there (the item is used) |
 
 A left click is read off `PrePlayerAttackEntityEvent`, the attempt, not off the damage it would do:
-the click box is an invisible armor stand, and an invisible stand turns every hit away before any
-damage event, so with the damage event a left click reached nothing. Every damage to a camera
+the click box is an invisible armor stand, whose damage event CraftBukkit fires already cancelled
+(`ArmorStand#hurtServer` passes `this.invisible` as the event's starting state), so a handler that
+skips cancelled events never saw a left click. Every damage to a camera
 entity is cancelled on its own (`CameraListener#onDamage`).
 
 **Only the owner and `izomap.admin` edit** (`Permissions#edit`): anybody else's click opens the
@@ -1398,8 +1399,13 @@ publishes it to <https://zypec.github.io/Izomap/>.
   own ratio, so the page crops nothing: Top (`top`, straight down, 16:9), Photo (`try`, the town at
   the default tilt, 16:9), Portrait (`portrait`, the cathedral nearly level, 3:4, its sun set where
   the frame holds it so the sun, its glow and the moon are in the photo) and Square (`square`, the
-  town, 1:1). The stage keeps the height of a 16:9 frame and narrows for the others. The sky is a
-  button on the top bar. The color filter is done by the page, exactly: `filters.json`
+  town, 1:1). Each has a `-tx` twin shot with block textures (`top-tx`, `try-tx`, ...), behind the
+  top bar's Textures switch. The stage is no taller than a 16:9 frame of the camera's width, so the
+  controls stay put, and is sized to a whole number of device pixels per map pixel (`fit()`): a map
+  photo is pixel art dithered in 4x4 cells, and at a scale of 2.15 some pixels come out two device
+  pixels wide and some three, which turns a sky's checker into stripes. For the same reason the
+  crossfade is opacity only; it used to grow the new picture into place, resampling the checker
+  every frame. The sky is a button on the top bar. The color filter is done by the page, exactly: `filters.json`
   (`/izodev palettes`), the plugin's own table from each map color to its filtered one, applied to
   the pixels the same scene's transparent-sky shot says are not sky (the sky is never filtered). It
   differs from a real filtered shot only where fog, focus or the shader style blended colors after

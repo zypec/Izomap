@@ -133,9 +133,9 @@ public final class CameraListener implements Listener {
     /**
      * Left-click: lower.
      *
-     * <p>Read off the attempt to attack rather than off the damage it would do: an
-     * invisible armor stand, which the click box is, turns every hit away before any
-     * damage event, so a left click on the camera reached nothing.</p>
+     * <p>Read off the attempt to attack rather than off the damage it would do: the
+     * damage event of an invisible armor stand, which the click box is, is fired already
+     * cancelled, so a handler that skips cancelled events never saw a left click.</p>
      */
     @EventHandler(ignoreCancelled = true)
     public void onLeftClick(PrePlayerAttackEntityEvent event) {
