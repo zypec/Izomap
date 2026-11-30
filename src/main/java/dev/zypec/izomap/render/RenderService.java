@@ -303,21 +303,44 @@ public final class RenderService {
                 : (centre.getY() - groundAt(world, centre, direction, climb)) / climb;
         var target = centre.clone().add(direction.clone().multiply(t));
         var ground = target.getY();
-        // A corner lies where its ray meets the world. One that meets nothing near (the sky
-        // of a nearly level camera) is drawn as deep as the middle, the frame then standing
-        // on what the picture is of; one that only meets nothing for want of copied chunks
-        // goes to the middle's plane.
+        // On the map the frame is a rectangle: an orthographic picture is as wide everywhere,
+        // so only how far ahead it reaches is read off the world. A grid of rays across the
+        // picture each lands where it meets the world, and the frame runs from the nearest of
+        // them to the furthest. One that meets nothing near (the sky of a nearly level camera)
+        // lands as deep as the middle, so the frame stands on what the picture is of; one that
+        // only meets nothing for want of copied chunks goes to the middle's plane. Corners
+        // landing each on its own block crossed the frame over itself where a wall stood in
+        // front of the ground beside it.
         var furthest = t + 2.0 * spanHeight;
-        List<Vector> corners = new ArrayList<>(4);
-        for (var corner : new double[][]{{-1, 1}, {1, 1}, {1, -1}, {-1, -1}}) {
-            var start = centre.clone()
-                    .add(basis[0].clone().multiply(corner[0] * spanHeight * ratio / 2.0))
-                    .add(basis[1].clone().multiply(corner[1] * spanHeight / 2.0));
-            var met = firstHit(world, chunks, start, direction, furthest);
-            var onPlane = Math.max(0.0, (start.getY() - ground) / climb);
-            var reach = !Double.isNaN(met) ? met : onPlane > t + spanHeight ? t : onPlane;
-            corners.add(start.add(direction.clone().multiply(reach)));
+        var right = basis[0];
+        var ahead = new Vector(-right.getZ(), 0.0, right.getX());
+        if (ahead.dot(basis[1]) < 0.0) ahead.multiply(-1.0);
+        double near = 0.0, far = 0.0;
+        for (var u = -1; u <= 1; u++)
+            for (var v = -1; v <= 1; v++) {
+                if (u == 0 && v == 0) continue;
+                var start = centre.clone()
+                        .add(right.clone().multiply(u * spanHeight * ratio / 2.0))
+                        .add(basis[1].clone().multiply(v * spanHeight / 2.0));
+                var met = firstHit(world, chunks, start, direction, furthest);
+                var onPlane = Math.max(0.0, (start.getY() - ground) / climb);
+                var reach = !Double.isNaN(met) ? met : onPlane > t + spanHeight ? t : onPlane;
+                var along = start.add(direction.clone().multiply(reach)).subtract(target).dot(ahead);
+                near = Math.min(near, along);
+                far = Math.max(far, along);
+            }
+        // Never thinner than a picture of a plane square to the view, so it can be taken hold of.
+        var least = spanHeight * climb;
+        if (far - near < least) {
+            var mid = (near + far) / 2.0;
+            near = Math.min(near, mid - least / 2.0);
+            far = Math.max(far, mid + least / 2.0);
         }
+        var half = spanHeight * ratio / 2.0;
+        var flat = new Vector(target.getX(), ground, target.getZ());
+        List<Vector> corners = new ArrayList<>(4);
+        for (var corner : new double[][]{{-1, far}, {1, far}, {1, near}, {-1, near}})
+            corners.add(flat.clone().add(right.clone().multiply(corner[0] * half)).add(ahead.clone().multiply(corner[1])));
         return new Frame(target, corners, t);
     }
 

@@ -1253,9 +1253,13 @@ one page to every server, a change that an older plugin cannot answer raises bot
 **The editor aims the frame, not the camera.** An orthographic camera's position along its view does
 not change the picture, so a position on a map says little about the shot, and the same was felt in
 the game. `RenderService#frame` gives what does: the point the frame's middle is aimed at, the first block its ray
-meets, walked half a block at a time (a wall as much as the ground), and the four corners where
-their own rays meet the world. A corner that meets nothing near, the sky of a nearly level camera,
-is drawn as deep as the middle, so the frame stands on what the picture is of. A plane the camera
+meets, walked half a block at a time (a wall as much as the ground), and the frame on the ground:
+always a rectangle as wide as the picture, since an orthographic picture is as wide everywhere,
+reaching from the nearest to the furthest of where a 3x3 grid of rays across the picture meets the
+world, and never thinner than a picture of a plane square to the view. Each corner once lay where
+its own ray met the world, and a wall in front of the ground beside it crossed the frame over
+itself. A ray that meets nothing near, the sky of a nearly level camera, lands as deep as the
+middle, so the frame stands on what the picture is of. A plane the camera
 was aimed on (`aimY`, which a drag keeps so the frame lands where it is let go) holds the middle
 only when the ray meets nothing before it: at a 2 degree tilt the plane through the cathedral's
 height lay 500 blocks behind the cathedral, and the frame with it. It reads the world where a chunk
