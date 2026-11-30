@@ -17,27 +17,42 @@ try {
    language of the site's try-it page. One radius for every corner (--r); the shutter alone is round, as a
    shutter is. The relay serves this page and carries its calls to the plugin through the editor kit's tunnel
    (kit/net/relay.js); with no relay, the plugin serves it and every call carries the link's session key.
-   Windows, dropdowns, switches, toasts and the theme of the sheets are the kit's (kit/ui). */
+   Windows, dropdowns, switches, toasts and the theme of the sheets are the kit's (kit/ui). The page round them
+   follows the theme too: light glass on a pale gray, or dark glass on black. The world from above and the
+   viewfinder are pictures, and stay as they are. --hi is the yellow where it is written on the page's own
+   ground, darkened in the light theme so it can be read. */
 :root{--r:12px;--radius:var(--r);--yellow:#ffd60a;--hud:ui-monospace,SFMono-Regular,Menlo,monospace;
-  --accent:#7a5600;--accent-soft:#7a560014;--on-accent:#fff;
-  --glass:rgba(40,40,44,.55);--glass-line:rgba(255,255,255,.14);--glass-ink:#f5f5f7;--glass-dim:rgba(245,245,247,.58)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#e3b12a;--accent-soft:#e3b12a1c;--on-accent:#1a1300}}
-:root[data-theme=dark]{--accent:#e3b12a;--accent-soft:#e3b12a1c;--on-accent:#1a1300}
+  --accent:#7a5600;--accent-soft:#7a560014;--on-accent:#fff;--hi:#8a6100;
+  --app:#f2f2f7;--bezel:#e1e1e6;--bezel-line:#0000000f;--lcd:#d4d4d9;--field:rgba(0,0,0,.05);--shutter:#1c1c1e;
+  --checker-a:#e6e6eb;--checker-b:#d9d9df;
+  --glass:rgba(255,255,255,.72);--glass-line:rgba(0,0,0,.1);--glass-ink:#1c1c1e;--glass-dim:rgba(28,28,30,.6);
+  --glass-hover:rgba(0,0,0,.05);--glass-rim:rgba(255,255,255,.7);--glass-shadow:rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#e3b12a;--accent-soft:#e3b12a1c;--on-accent:#1a1300;--hi:var(--yellow);
+  --app:#000;--bezel:#0b0b0c;--bezel-line:#ffffff12;--lcd:#0a0a0b;--field:rgba(0,0,0,.35);--shutter:#fff;--checker-a:#1d1d20;--checker-b:#141416;
+  --glass:rgba(40,40,44,.55);--glass-line:rgba(255,255,255,.14);--glass-ink:#f5f5f7;--glass-dim:rgba(245,245,247,.58);
+  --glass-hover:rgba(255,255,255,.06);--glass-rim:rgba(255,255,255,.1);--glass-shadow:rgba(0,0,0,.25)}}
+:root[data-theme=dark]{--accent:#e3b12a;--accent-soft:#e3b12a1c;--on-accent:#1a1300;--hi:var(--yellow);
+  --app:#000;--bezel:#0b0b0c;--bezel-line:#ffffff12;--lcd:#0a0a0b;--field:rgba(0,0,0,.35);--shutter:#fff;--checker-a:#1d1d20;--checker-b:#141416;
+  --glass:rgba(40,40,44,.55);--glass-line:rgba(255,255,255,.14);--glass-ink:#f5f5f7;--glass-dim:rgba(245,245,247,.58);
+  --glass-hover:rgba(255,255,255,.06);--glass-rim:rgba(255,255,255,.1);--glass-shadow:rgba(0,0,0,.25)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font:14px/1.45 var(--sans)}
-body{background:#000;color:var(--glass-ink)}
+body{background:var(--app);color:var(--glass-ink)}
 button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sheet,#ask .sheet,kbd{border-radius:var(--r)}
 .caps{font:600 10.5px/1 var(--hud);letter-spacing:.1em;text-transform:uppercase;color:var(--glass-dim)}
 
 /* The glass: blurred, faintly lit along its rim, floating over the black. */
 .glass{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r);backdrop-filter:blur(22px) saturate(1.6);
-  -webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.25)}
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 1px 0 var(--glass-rim),0 8px 24px var(--glass-shadow)}
 .glass button,.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:38px;height:36px;padding:0 12px;border:0;
   background:transparent;color:var(--glass-dim);font:500 12px/1 var(--hud);letter-spacing:.05em;cursor:pointer;transition:color .2s,background .25s,opacity .25s}
-.glass button:hover,.gbtn:hover{color:var(--glass-ink);background:rgba(255,255,255,.06)}
+.glass button:hover,.gbtn:hover{color:var(--glass-ink);background:var(--glass-hover)}
 .glass button[aria-pressed=true]{color:#1a1500;background:var(--yellow)}
 .glass button:disabled{opacity:.3;cursor:default}
 .glass button svg,.gbtn svg{width:18px;height:18px;flex:none}
+/* The theme switch is an icon like the buttons beside it, not the kit's rounded chip. */
+.glass .themebtn{border-radius:var(--r);padding:0 12px}
+.themebtn i{display:contents}
 
 .app{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto;gap:12px 14px;height:100vh;padding:12px 14px 14px}
 
@@ -49,7 +64,7 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 .pick .who{color:var(--glass-dim);font:500 12px var(--hud);padding:0 6px 0 8px;white-space:nowrap}
 .pick .choice{min-width:150px}
 .pick .choicebtn{height:36px;border:0;background:transparent;color:var(--glass-ink);font-weight:600}
-.pick .choicebtn:hover{background:rgba(255,255,255,.06)}
+.pick .choicebtn:hover{background:var(--glass-hover)}
 .quick{display:flex;align-items:center;gap:2px;padding:4px;margin:0 auto}
 /* Icons only; the one under the pointer, or open, says its name, opening as the site's island does. */
 .quick button b{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;font-weight:500;text-transform:uppercase;letter-spacing:.06em;
@@ -59,7 +74,7 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 .quick button[aria-pressed=true] b{color:#1a1500}
 .quick button[data-bar=ratio] b{max-width:none;opacity:1;color:var(--glass-ink)}
 .quick button.shut{opacity:.35}
-.quick button[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--yellow)}
+.quick button[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--hi)}
 /* The filters as the site's front page has them: an island, each filter an icon, the chosen one named on yellow. */
 .filterisland{position:relative;display:flex;align-items:center;gap:2px;padding:5px;border-radius:var(--r);background:var(--sunk);overflow-x:auto;scrollbar-width:none}
 .filterisland .glide{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:calc(var(--r) - 3px);background:var(--yellow);
@@ -117,8 +132,8 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 @keyframes spin{to{transform:rotate(1turn)}}
 
 /* the world from above */
-.screen{position:relative;min-height:0;border-radius:calc(var(--r) + 6px);padding:6px;background:#0b0b0c;box-shadow:inset 0 0 0 1px #ffffff12}
-.lcd{position:relative;width:100%;height:100%;overflow:hidden;border-radius:var(--r);background:#0a0a0b;cursor:grab;touch-action:none}
+.screen{position:relative;min-height:0;border-radius:calc(var(--r) + 6px);padding:6px;background:var(--bezel);box-shadow:inset 0 0 0 1px var(--bezel-line)}
+.lcd{position:relative;width:100%;height:100%;overflow:hidden;border-radius:var(--r);background:var(--lcd);cursor:grab;touch-action:none}
 .lcd.dragging{cursor:grabbing}
 .lcd.placing{cursor:crosshair}
 .lcd canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -137,9 +152,9 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 
 /* the side: the viewfinder held in place at the top, the dials and the look under it */
 .side{min-height:0;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px}
-.finder{position:sticky;top:0;z-index:5;flex:none;padding-bottom:2px;background:#000}
+.finder{position:sticky;top:0;z-index:5;flex:none;padding-bottom:2px;background:var(--app)}
 /* A tall photo is held to a part of the window's height and narrowed to its ratio, so the settings keep their room. */
-.stage{--ar:1.7778;width:min(100%,calc(42vh * var(--ar)));margin:0 auto;position:relative;border-radius:var(--r);overflow:hidden;background:conic-gradient(#1d1d20 25%,#141416 0 50%,#1d1d20 0 75%,#141416 0) 0 0/22px 22px}
+.stage{--ar:1.7778;width:min(100%,calc(42vh * var(--ar)));margin:0 auto;position:relative;border-radius:var(--r);overflow:hidden;background:conic-gradient(var(--checker-a) 25%,var(--checker-b) 0 50%,var(--checker-a) 0 75%,var(--checker-b) 0) 0 0/22px 22px}
 .stage img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;transition:opacity .3s,filter .3s}
 .stage img:not([src]){visibility:hidden}
 .stage.loading img{opacity:.6;filter:saturate(.6)}
@@ -147,13 +162,9 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 .thirds{position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(90deg,transparent calc(33.33% - .5px),#fff9 calc(33.33% - .5px) calc(33.33% + .5px),transparent 0,transparent calc(66.66% - .5px),#fff9 calc(66.66% - .5px) calc(66.66% + .5px),transparent 0),
   linear-gradient(transparent calc(33.33% - .5px),#fff9 calc(33.33% - .5px) calc(33.33% + .5px),transparent 0,transparent calc(66.66% - .5px),#fff9 calc(66.66% - .5px) calc(66.66% + .5px),transparent 0)}
-.hud{position:absolute;left:0;right:0;padding:0 12px;display:flex;gap:14px;font:500 11px/1 var(--hud);letter-spacing:.07em;
-  text-transform:uppercase;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);pointer-events:none}
-.hud.top{top:12px}.hud.foot{bottom:12px}
-.hud span{opacity:.75}.hud b{font-weight:500;margin-left:6px;color:var(--yellow)}
 #panel{display:grid;gap:12px}
 .layouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
-.layouts .layout{display:grid;justify-items:start;align-content:center;gap:4px;height:auto;min-height:0;line-height:1.15;padding:10px 12px 11px;text-align:left;background:rgba(255,255,255,.04);border-color:var(--glass-line);color:var(--glass-ink)}
+.layouts .layout{display:grid;justify-items:start;align-content:center;gap:4px;height:auto;min-height:0;line-height:1.15;padding:10px 12px 11px;text-align:left;background:var(--glass-hover);border-color:var(--glass-line);color:var(--glass-ink)}
 .layouts .layout small{color:var(--glass-dim);font:11px var(--hud)}
 .layouts .layout.on{background:var(--yellow);border-color:var(--yellow);color:#1a1500}
 .layouts .layout.on small{color:#1a1500}
@@ -161,18 +172,18 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 .card > header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .dial{display:grid;grid-template-columns:70px minmax(0,1fr) 64px;align-items:center;gap:10px;margin:4px 0}
 .dial label{color:var(--glass-dim);font-size:12.5px}
-.dial input.num{padding:4px 7px;font:13px var(--hud);text-align:right;background:rgba(0,0,0,.35);border-color:var(--glass-line);color:var(--glass-ink)}
-.card .dial input[type=range]{--ink:#f5f5f7}
+.dial input.num{padding:4px 7px;font:13px var(--hud);text-align:right;background:var(--field);border-color:var(--glass-line);color:var(--glass-ink)}
+.card .dial input[type=range]{--ink:var(--glass-ink)}
 .rows{display:grid}
 .row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--glass-line);border-radius:0;
   background:transparent;color:var(--glass-ink);text-align:left;cursor:pointer}
 .row:last-child{border-bottom:0}
-.row:hover{background:rgba(255,255,255,.04)}
+.row:hover{background:var(--glass-hover)}
 .row span{flex:1}
 .row b{font-weight:500;color:var(--glass-dim);max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row.on b{color:var(--yellow)}
+.row.on b{color:var(--hi)}
 .row .chev{background:var(--glass-dim);transform:rotate(-90deg)}
-.row[aria-expanded=true] .chev{background:var(--yellow);transform:rotate(90deg)}
+.row[aria-expanded=true] .chev{background:var(--hi);transform:rotate(90deg)}
 
 /* boxes, the move bubble and the sheets, in the kit's look */
 .slotpick.izpop{width:300px}
@@ -199,17 +210,17 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 .modes .track{position:absolute;left:50%;top:0;display:flex;gap:28px;transition:transform .45s cubic-bezier(.2,.9,.25,1)}
 .modes button{border:0;background:none;padding:8px 2px;color:var(--glass-dim);font:500 13px/1 var(--hud);letter-spacing:.14em;
   text-transform:uppercase;cursor:pointer;transition:color .3s;white-space:nowrap}
-.modes button[aria-pressed=true]{color:var(--yellow)}
+.modes button[aria-pressed=true]{color:var(--hi)}
 .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:0 6px}
 .last{justify-self:start;display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:var(--glass-ink);text-align:left;cursor:pointer}
-.last img{width:58px;height:58px;border-radius:var(--r);border:2px solid rgba(255,255,255,.75);object-fit:cover;background:#1b1b1d;opacity:.35;transition:opacity .3s}
+.last img{width:58px;height:58px;border-radius:var(--r);border:2px solid var(--glass-dim);object-fit:cover;background:var(--bezel);opacity:.35;transition:opacity .3s}
 .last img[src]{opacity:1}
 .last.pop img{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .last b{display:block;font-size:12.5px}
 .last small{color:var(--glass-dim);font:11px var(--hud)}
-.shutter{width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:transparent;padding:4px;cursor:pointer}
-.shutter span{display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .12s,background .2s,border-radius .2s}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--shutter);background:transparent;padding:4px;cursor:pointer}
+.shutter span{display:block;width:100%;height:100%;border-radius:50%;background:var(--shutter);transition:transform .12s,background .2s,border-radius .2s}
 .shutter:active span{transform:scale(.88)}
 .shutter.busy span{background:#ff3b30;transform:scale(.55);border-radius:var(--r)}
 .shutter:disabled{opacity:.4}
@@ -266,7 +277,7 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
 .setting .ctl .choice{width:100%}
 .pending{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
 
-.gate{position:fixed;inset:0;display:none;place-items:center;background:#000;text-align:center;padding:24px;z-index:50}
+.gate{position:fixed;inset:0;display:none;place-items:center;background:var(--app);text-align:center;padding:24px;z-index:50}
 .gate.on{display:grid}
 .gate p{color:var(--glass-dim);max-width:460px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
@@ -277,7 +288,7 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
   .outs{width:auto;margin-right:0}
   .finder{grid-row:2;position:sticky;top:0}
   .screen{grid-row:3}
-  .deck{position:sticky;bottom:0;background:#000;padding:6px 0 10px;z-index:6}
+  .deck{position:sticky;bottom:0;background:var(--app);padding:6px 0 10px;z-index:6}
   .last span,#hint,#coords,.quick .word{display:none}
   .quick{margin:0}
   .top{flex-wrap:wrap}
@@ -305,7 +316,7 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
     <div class="right">
       <div class="glass"><button type="button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled></button><button type="button" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled></button></div>
       <div class="glass"><button type="button" id="opensettings" title="The server's settings" aria-label="Settings" hidden></button>
-        <button type="button" class="themebtn" data-themebtn><span data-themetext></span></button>
+        <button type="button" class="themebtn" data-themebtn aria-label="Theme"><i id="themeicon"></i><span data-themetext hidden></span></button>
         <button type="button" id="keyhelp" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button></div>
     </div>
   </header>
@@ -340,8 +351,6 @@ button,input,select,.choicebtn,.choicelist,.iconbtn,.toast,.slotpick,#dialog .sh
   <aside class="side">
     <div class="finder" id="finder" hidden>
       <div class="stage" id="stage"><img id="previewimg" alt="What the camera sees"><div class="thirds" id="thirds" hidden></div>
-        <div class="hud top"><span>Style<b id="h-style"></b></span><span>Sky<b id="h-sky"></b></span><span>Color<b id="h-filter"></b></span></div>
-        <div class="hud foot"><span><b id="h-blocks" style="margin:0"></b></span><span>Zoom<b id="h-zoom"></b></span><span>Tilt<b id="h-tilt"></b></span></div>
         <span class="spin" id="previewbusy"></span></div>
     </div>
     <div id="panel"></div>
@@ -551,7 +560,15 @@ function drawMarks() {
   const dpr = devicePixelRatio || 1, w = wrap.clientWidth, h = wrap.clientHeight;
   marks.width = w * dpr; marks.height = h * dpr;
   const g = marks.getContext('2d'); g.scale(dpr, dpr);
-  for (const c of [...cameras.filter(c => !selected || c.id !== selected.id), ...(selected ? [selected] : [])]) {
+  for (const hand of [...cameras.filter(c => !selected || c.id !== selected.id), ...(selected ? [selected] : [])]) {
+    // Under a drag the camera is drawn where it will land, and the hand's own frame as a dashed line.
+    const landing = drag && drag.landing && drag.camera && drag.camera.id === hand.id ? drag.landing : null;
+    const c = landing ? {...hand, ...landing} : hand;
+    if (landing && hand.frame.length === 4) {
+      g.beginPath();
+      hand.frame.forEach(([x, z], i) => { const [px, py] = toScreen(x, z); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+      g.closePath(); g.setLineDash([5, 5]); g.lineWidth = 1.5; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke(); g.setLineDash([]);
+    }
     const on = selected && c.id === selected.id, [sx, sy] = toScreen(c.x, c.z), [tx, ty] = toScreen(c.target.x, c.target.z);
     if (c.frame.length === 4) {
       g.beginPath();
@@ -668,7 +685,7 @@ wrap.addEventListener('pointermove', e => {
     const scale = Math.min(wrap.clientWidth, wrap.clientHeight) / view.size;
     view.x = drag.vx - (e.clientX - drag.x) / scale; view.z = drag.vz - (e.clientY - drag.y) / scale; redraw();
   } else if (drag.kind === 'move' || drag.kind === 'aim') {
-    shift(c, wx - drag.wx, wz - drag.wz); drag.wx = wx; drag.wz = wz; drawMarks();
+    shift(c, wx - drag.wx, wz - drag.wz); drag.wx = wx; drag.wz = wz; drawMarks(); foresee(drag);
   } else if (drag.kind === 'zoom') {
     const saved = drag.saved, [tx, ty] = toScreen(saved.target.x, saved.target.z), [dx, dy] = drag.dir;
     const along = ((sx - tx) * dx + (sy - ty) * dy) / (dx * dx + dy * dy || 1);
@@ -679,12 +696,55 @@ wrap.addEventListener('pointermove', e => {
     const tip = $('zoomtip');
     tip.style.display = 'block'; tip.style.left = `${sx + 14}px`; tip.style.top = `${sy + 14}px`;
     tip.textContent = `${zoom.toFixed(2)}x  ${Math.round(saved.blocks * saved.zoom / zoom)} blocks`;
-    drawMarks();
+    drawMarks(); foresee(drag);
   } else {
     const [tx, ty] = toScreen(c.target.x, c.target.z);
-    turn(c, Math.round(Math.atan2(-(sx - tx), sy - ty) * 180 / Math.PI)); drawMarks();
+    turn(c, Math.round(Math.atan2(-(sx - tx), sy - ty) * 180 / Math.PI)); drawMarks(); foresee(drag);
   }
 });
+/** What letting a drag go sends: the change it makes to its camera. */
+function dragChange(d) {
+  const c = d.camera;
+  if (d.kind === 'move') return {x: c.x, z: c.z};
+  if (d.kind === 'aim') return {targetX: c.target.x, targetY: d.saved.target.y, targetZ: c.target.z};
+  if (d.kind === 'zoom') return d.next ? {zoom: d.next} : null;
+  if (d.kind === 'turn') return {yaw: c.yaw, orbit: true};
+  return null;
+}
+/* While a drag goes on the plugin is asked where it would land and what the photo would be from there, one question
+   of each kind at a time, the newest waiting its turn; what it says is drawn as long as the same drag goes on. */
+const LOOK_WIDTH = 360;
+function foresee(d) {
+  const fields = dragChange(d);
+  if (!fields) return;
+  d.wanted = fields;
+  if (!d.asking) ask(d, 'landing');
+  if (!d.picturing) ask(d, 'picture');
+}
+async function ask(d, what) {
+  const busyKey = what === 'landing' ? 'asking' : 'picturing', sentKey = what === 'landing' ? 'askedFor' : 'picturedFor';
+  const fields = d.wanted;
+  if (!fields || d[sentKey] === JSON.stringify(fields)) return;
+  d[busyKey] = true; d[sentKey] = JSON.stringify(fields);
+  const id = d.camera.id;
+  try {
+    if (what === 'landing') {
+      const landing = await api(`cameras/${id}/landing`, {method: 'POST', body: fields});
+      if (drag === d) { d.landing = landing; drawMarks(); }
+    } else {
+      const blob = await api(`cameras/${id}/preview?w=${LOOK_WIDTH}`, {method: 'POST', body: fields, raw: true});
+      if (drag === d) {
+        const url = URL.createObjectURL(blob), image = $('previewimg');
+        image.onload = () => URL.revokeObjectURL(url);
+        image.src = url;
+      }
+    }
+  } catch (e) { if (drag === d) failed(e); }
+  finally {
+    d[busyKey] = false;
+    if (drag === d) ask(d, what);
+  }
+}
 /** Esc during a drag: the camera, or the view, goes back to where the press found it. */
 function cancelDrag() {
   const d = drag;
@@ -695,16 +755,19 @@ function cancelDrag() {
   if (d.saved) Object.assign(d.camera, d.saved);
   view.x = d.vx; view.z = d.vz;
   redraw();
+  if (d.picturedFor) preview();
   return true;
 }
 wrap.addEventListener('pointerup', e => {
   const d = drag; drag = null; wrap.classList.remove('dragging'); $('zoomtip').style.display = 'none';
   if (!d) return;
   if (d.moved) {
-    if (d.kind === 'move') change({x: d.camera.x, z: d.camera.z}, 'moving the camera', d.saved);
-    else if (d.kind === 'aim') change({targetX: d.camera.target.x, targetY: d.saved.target.y, targetZ: d.camera.target.z}, 'aiming', d.saved);
-    else if (d.kind === 'zoom' && d.next) change({zoom: d.next}, 'zooming', d.saved);
-    else if (d.kind === 'turn') change({yaw: d.camera.yaw, orbit: true}, 'turning', d.saved);
+    const fields = dragChange(d);
+    if (!fields) { drawMarks(); return; }
+    // Where the last answer said it lands, until the plugin says where it did.
+    if (d.landing && !d.asking && d.askedFor === JSON.stringify(fields)) Object.assign(d.camera, d.landing);
+    drawMarks();
+    change(fields, {move: 'moving the camera', aim: 'aiming', zoom: 'zooming', turn: 'turning'}[d.kind], d.saved);
     return;
   }
   const [sx, sy] = local(e), [wx, wz] = toWorld(sx, sy);
@@ -880,8 +943,6 @@ function refresh() {
   const [rw, rh] = c.ratio.split(':').map(Number);
   $('stage').style.aspectRatio = `${rw} / ${rh}`;
   $('stage').style.setProperty('--ar', String(rw / rh));
-  $('h-style').textContent = named('styles', c.style); $('h-sky').textContent = named('skies', c.sky); $('h-filter').textContent = named('filters', c.filter);
-  $('h-blocks').textContent = `${Math.round(c.blocks)} blocks`; $('h-zoom').textContent = `${c.zoom.toFixed(2)}x`; $('h-tilt').textContent = `${Math.round(c.pitch)}°`;
   bar(); modes(); layouts();
 }
 /* --- the modes along the foot: a kind of shot, from where the camera is aimed --- */
@@ -926,6 +987,13 @@ const FILTER_ICONS = {
   noir: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
 };
 const glyph = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+/** The theme switch shows the sun, the moon, or a half-lit circle while it follows the system. */
+function paintTheme() {
+  const now = document.documentElement.getAttribute('data-theme');
+  $('themeicon').innerHTML = glyph(now === 'light' ? ICON.sun : now === 'dark' ? FILTER_ICONS.noir : FILTER_ICONS.grayscale);
+}
+kit.onTheme = paintTheme;
+paintTheme();
 /** The next of a list's choices this player may use, round to the first. */
 function nextOf(list, current) {
   const allowed = options[list].filter(o => o.allowed), i = allowed.findIndex(o => o.id === current);

@@ -1176,7 +1176,12 @@ capture progress is watched by nobody in particular (`NOBODY`), so the hologram 
 uses `relay.fetch` when the link is a relay link, `fetch` otherwise. Its windows, dropdowns,
 switches, sliders, boxes, toasts and theme switch are the kit's interface (`kit/ui/*.js`,
 `kit/ui/ui.css`, the same pieces Particles+'s editor runs on); the page sets only Izomap's colors
-and lays them out. The kit's jar carries the web files and the relay's `worker.js` beside the Java
+and lays them out. The page round the kit's pieces follows the theme as well: its glass, ground,
+bezel, cards and shutter are variables with a light set (pale gray, white glass) and a dark one
+(black, dark glass), stamped the way the kit stamps its own, and `--hi` is the yellow written on
+the page's own ground, darkened in the light theme. The world from above, the viewfinder and the
+island are pictures or the phone's own and stay as they are. The kit's theme switch is drawn as
+an icon like its neighbors (`paintTheme`, on `kit.onTheme`), not the kit's rounded chip. The kit's jar carries the web files and the relay's `worker.js` beside the Java
 class, so page, relay and plugin always come
 from one version of the kit: the plugin serves `kit/net/relay.js` from the jar in the direct mode,
 and `./gradlew editorSite` writes the relay's site (`build/editor-site`, the page with `kit/`
@@ -1239,6 +1244,8 @@ one page to every server, a change that an older plugin cannot answer raises bot
 | `GET /api/cameras/<id>/progress` | Where the camera's photo or export stands: its place in line (`position`, 0 while it runs) and how far it is (`percent`), polled by the island |
 | `POST /api/cameras {x,z}` | A camera 12 blocks above the ground there (protection asked) |
 | `PATCH /api/cameras/<id>` | Any setting the capture screen has, plus position, the thirds guide, `name` (the camera's photos follow it, `PhotoManager#cameraRenamed`) and `aimY`; only the fields sent. `targetX`/`targetZ` aims the frame there, `orbit: true` turns facing and tilt round the frame's middle |
+| `POST /api/cameras/<id>/landing {change}` | Where the change, as a PATCH would send it, would stand the camera and land its frame (`x y z`, `target`, `frame`), the camera left as it is |
+| `POST /api/cameras/<id>/preview?w {change}` | The photo as that change would leave it, the camera left as it is; no depth is recorded |
 | `GET /api/cameras/<id>/preview?w[&frame&grid]` | The camera at its ratio, `w` wide; it records the scene's depth as the in-game preview does, and keeps the chunk copies of the last two cameras previewed (`ChunkCache.forEditor`: a whole picture, copies kept two minutes), so a wide frame that took 12 s cold came back in 0.35 to 1.3 s. With a frame, it is drawn at the grid's full size and shrunk back, so it is as thick against the picture as on the photo |
 | `POST /api/cameras/<id>/photo {name,grid}` | `PhotoManager#capture`, queue and all |
 | `POST /api/cameras/<id>/export {grid,frame}` | `PhotoManager#shootForExport`: the same checks and queue as a photo, the frame drawn on, a PNG back and no photo filed. `izomap.export` |
@@ -1274,6 +1281,20 @@ before the last of it. What lies further back is behind the camera, as for a pho
 in front of it. It used to keep the distance the camera had, which `standClear` only ever
 lengthened, so a camera dragged over hills climbed with each one and stayed up. A level camera has no ground to aim at; its target is 96
 blocks ahead.
+
+**Where a drag lands, shown while it is dragged.** `EditorServer#poseAfter` is where a change to the
+aim, facing, tilt, zoom or ratio stands a camera, read off the camera without touching it; the
+PATCH lands it there, and `POST /api/cameras/<id>/landing` answers it for a change not made. Under a
+drag the page asks it one question at a time, the newest waiting, and draws the camera and its frame
+where the answer says, the hand's own frame dashed; `POST .../preview` draws the photo from there in
+the viewfinder at 360 pixels. Where a change lands is read off the chunk copies, so all three first
+copy what the resulting picture reads (`RenderService#copyFor`, the capture's own `chunkKeysFor`) and
+stand it again on what the copies hold, until it stands still (`settle`, at most three rounds).
+Before that, a drag read where rays crossed chunks nobody had copied yet as open air, landed up to
+565 blocks off what the preview then showed, and moved there with the next refresh. Measured on the
+development server with three cameras and five kinds of drag each, the landing answered and the
+camera the PATCH left were the same to the last digit, cold and warm; an answer takes about 200 ms
+once the place is copied and 1 to 6 s the first time a drag reaches new ground.
 
 Requests run on a pool of four; anything touching the world hops to the main thread and is waited
 for, renders run on the render pool.

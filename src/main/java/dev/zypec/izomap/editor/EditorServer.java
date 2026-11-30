@@ -15,10 +15,12 @@ import dev.zypec.izomap.map.Photo;
 import dev.zypec.izomap.map.PhotoFrames;
 import dev.zypec.izomap.place.Protection;
 import dev.zypec.izomap.render.AspectRatio;
+import dev.zypec.izomap.render.CaptureSpec;
 import dev.zypec.izomap.render.ChunkCache;
 import dev.zypec.izomap.render.ColorFilter;
 import dev.zypec.izomap.render.PhotoStyle;
 import dev.zypec.izomap.render.RenderResult;
+import dev.zypec.izomap.render.RenderService;
 import dev.zypec.izomap.render.SkyOption;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -53,6 +55,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -355,11 +358,21 @@ public final class EditorServer {
                     onMain(() -> world.getChunkAtAsync(tx >> 4, tz >> 4, false)).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
                 }
             }
+            settle(player, id, body);
             json(exchange, 200, onMain(() -> edit(player, camera(player, id), body)));
             return;
         }
         if (parts.length == 3 && parts[2].equals("preview")) {
-            png(exchange, preview(player, id, query(exchange)));
+            // Posted, the change in the body is drawn as it would be, the camera left as it is.
+            var change = method.equals("POST") ? body(exchange) : null;
+            if (change != null) settle(player, id, change);
+            png(exchange, preview(player, id, query(exchange), change));
+            return;
+        }
+        if (parts.length == 3 && parts[2].equals("landing") && method.equals("POST")) {
+            var body = body(exchange);
+            settle(player, id, body);
+            json(exchange, 200, onMain(() -> landing(player, camera(player, id), body)));
             return;
         }
         if (parts.length == 3 && parts[2].equals("photo") && method.equals("POST")) {
@@ -604,22 +617,7 @@ public final class EditorServer {
         out.addProperty("blocks", plugin.config().frameHeight() / camera.zoom());
         out.addProperty("photos", plugin.photos().takenWith(camera.owner(), camera.name()).size());
         out.addProperty("owner", nameOf(camera.owner()));
-        // What the picture is of: the point its centre is aimed at and the frame on the ground.
-        var frame = plugin.render().frame(camera, chunksFor(camera));
-        var target = new JsonObject();
-        target.addProperty("x", frame.target().getX());
-        target.addProperty("y", frame.target().getY());
-        target.addProperty("z", frame.target().getZ());
-        out.add("target", target);
-        out.addProperty("distance", frame.distance());
-        var corners = new JsonArray();
-        for (var corner : frame.corners()) {
-            var point = new JsonArray();
-            point.add(corner.getX());
-            point.add(corner.getZ());
-            corners.add(point);
-        }
-        out.add("frame", corners);
+        aimed(out, plugin.render().frame(camera, chunksFor(camera)));
         out.addProperty("thirds", camera.thirdsGuide());
         out.addProperty("layout", GridLayouts.chosenFor(inGame(player), camera, plugin.config().maxMapTiles()).label());
         if (!Double.isNaN(camera.aimY())) out.addProperty("aimY", camera.aimY());
@@ -793,14 +791,139 @@ public final class EditorServer {
         return plugin.render().clearDistance(aim, camera.camYaw(), camera.camPitch(), camera.zoom(), camera.aspectRatio().value(), chunksFor(camera));
     }
 
+    /** What the picture is of: the point its centre is aimed at and the frame on the ground. */
+    private static void aimed(JsonObject out, RenderService.Frame frame) {
+        var target = new JsonObject();
+        target.addProperty("x", frame.target().getX());
+        target.addProperty("y", frame.target().getY());
+        target.addProperty("z", frame.target().getZ());
+        out.add("target", target);
+        out.addProperty("distance", frame.distance());
+        var corners = new JsonArray();
+        for (var corner : frame.corners()) {
+            var point = new JsonArray();
+            point.add(corner.getX());
+            point.add(corner.getZ());
+            corners.add(point);
+        }
+        out.add("frame", corners);
+    }
+
+    /** Where a camera stands and how it is aimed, as a change would leave it. */
+    private record Pose(Location anchor, float yaw, float pitch, float zoom, AspectRatio ratio, double aimY) {
+    }
+
+    /**
+     * Where a change to what a camera is aimed at, its facing, tilt, zoom or ratio stands it:
+     * as near what it shows as nothing in the frame being behind it allows, with the middle
+     * of its frame on the aim. Read off the camera without touching it, so the page can show
+     * where a drag will land while it is still being dragged, and {@link #edit} lands it
+     * there. A camera moved by its coordinates keeps its aim. Main thread.
+     */
+    private Pose poseAfter(CommandSender player, Camera camera, JsonObject body) {
+        var yaw = body.has("yaw") ? body.get("yaw").getAsFloat() : camera.camYaw();
+        var pitch = body.has("pitch") ? Math.clamp(body.get("pitch").getAsFloat(), -90.0f, 90.0f) : camera.camPitch();
+        var zoom = body.has("zoom") ? Math.clamp(body.get("zoom").getAsFloat(), Camera.MIN_ZOOM, Camera.MAX_ZOOM) : camera.zoom();
+        var ratio = camera.aspectRatio();
+        if (body.has("ratio")) {
+            var wanted = AspectRatio.fromLabel(body.get("ratio").getAsString());
+            if (wanted != null && Permissions.ratio(player, wanted)) ratio = wanted;
+        }
+        var orbit = body.has("orbit") && body.get("orbit").getAsBoolean();
+        var world = camera.anchor().getWorld();
+        Location aim;
+        if (body.has("targetX") && body.has("targetZ")) {
+            // A drag keeps the plane the frame lies on (targetY), so it lands where it was
+            // let go; a click on a spot aims at the ground there.
+            var tx = body.get("targetX").getAsDouble();
+            var tz = body.get("targetZ").getAsDouble();
+            var ty = body.has("targetY") ? body.get("targetY").getAsDouble()
+                    : world != null && world.isChunkLoaded((int) Math.floor(tx) >> 4, (int) Math.floor(tz) >> 4)
+                    ? world.getHighestBlockYAt((int) Math.floor(tx), (int) Math.floor(tz)) + 1.0
+                    : plugin.render().frame(camera, chunksFor(camera)).target().getY();
+            aim = new Location(world, tx, ty, tz);
+        } else if ((orbit && (body.has("yaw") || body.has("pitch"))) || body.has("zoom") || body.has("ratio")) {
+            // A wider frame may take in what stood behind the camera, a narrower one lets it come nearer.
+            var target = plugin.render().frame(camera, chunksFor(camera)).target();
+            aim = new Location(world, target.getX(), target.getY(), target.getZ());
+        } else if (body.has("x") || body.has("y") || body.has("z")) {
+            var anchor = camera.anchor().clone();
+            if (body.has("x")) anchor.setX(body.get("x").getAsDouble());
+            if (body.has("y")) anchor.setY(body.get("y").getAsDouble());
+            if (body.has("z")) anchor.setZ(body.get("z").getAsDouble());
+            return new Pose(anchor, yaw, pitch, zoom, ratio, camera.aimY());
+        } else {
+            return null;
+        }
+        var distance = plugin.render().clearDistance(aim, yaw, pitch, zoom, ratio.value(), chunksFor(camera));
+        var anchor = plugin.render().standClear(aim, yaw, pitch, distance);
+        // The frame's middle is photo.frame-shift of its height above the camera's line.
+        var span = plugin.config().frameHeight() / zoom;
+        anchor.subtract(plugin.render().upFrom(yaw, pitch).multiply(span * plugin.config().frameShift()));
+        anchor.setYaw(yaw);
+        return new Pose(anchor, yaw, pitch, zoom, ratio, aim.getY());
+    }
+
+    /** How many times a change's chunks are copied and the camera stood again before it is taken as settled. */
+    private static final int SETTLE_ROUNDS = 3;
+
+    /**
+     * Copies the chunks the picture a change leaves reads, and stands the camera again on
+     * what they hold, until where it stands no longer moves: where a change lands is read
+     * off the copies, so without them it lands where the preview, once it has copied
+     * them, says it does not. A failed copy leaves the change to what is there. Off the
+     * main thread.
+     */
+    private void settle(CommandSender player, UUID id, JsonObject change) throws Exception {
+        Location stood = null;
+        for (var round = 0; round < SETTLE_ROUNDS; round++) {
+            var pose = onMain(() -> poseAfter(player, camera(player, id), change));
+            if (pose == null || (stood != null && stood.distanceSquared(pose.anchor()) < 0.01)) return;
+            stood = pose.anchor();
+            var copied = onMain(() -> {
+                var camera = camera(player, id);
+                return plugin.render().copyFor(specAt(camera, pose), pose.ratio().value(), chunksFor(camera));
+            });
+            try {
+                copied.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            } catch (ExecutionException | TimeoutException failure) {
+                return;
+            }
+        }
+    }
+
+    /** The camera's picture from where a change stands it, the rest of its look its own. */
+    private CaptureSpec specAt(Camera camera, Pose pose) {
+        return plugin.render().specFor(pose.anchor(), pose.yaw(), pose.pitch(), pose.zoom(),
+                camera.colorFilter(), camera.style(), camera.sky(), camera.skyBodies(),
+                camera.focusEnabled(), camera.focusDistance(), camera.sunYaw(), camera.sunPitch(),
+                camera.fogEnabled(), camera.fogStart(), camera.fogEnd(), camera.textures());
+    }
+
+    /**
+     * Where a camera would stand and what its frame would land on after a change, which is
+     * not made: the page draws it under a drag before the drag is let go.
+     */
+    private JsonObject landing(CommandSender player, Camera camera, JsonObject body) {
+        var pose = poseAfter(player, camera, body);
+        if (pose == null)
+            pose = new Pose(camera.anchor(), camera.camYaw(), camera.camPitch(), camera.zoom(), camera.aspectRatio(), camera.aimY());
+        var out = new JsonObject();
+        out.addProperty("x", pose.anchor().getX());
+        out.addProperty("y", pose.anchor().getY());
+        out.addProperty("z", pose.anchor().getZ());
+        aimed(out, plugin.render().frame(pose.anchor(), pose.yaw(), pose.pitch(), pose.zoom(), pose.ratio().value(),
+                pose.aimY(), chunksFor(camera)));
+        return out;
+    }
+
     /**
      * Applies what the page changed. Only the fields present are touched.
      */
     private JsonObject edit(CommandSender player, Camera camera, JsonObject body) {
         // Aimed at a point rather than placed: moving the target, turning round it or zooming
         // stands the camera anew, as near what it shows as nothing in the frame being behind it allows.
-        var before = plugin.render().frame(camera, chunksFor(camera));
-        var orbit = body.has("orbit") && body.get("orbit").getAsBoolean();
+        var pose = body.has("x") || body.has("y") || body.has("z") ? null : poseAfter(player, camera, body);
         if (body.has("yaw")) camera.camYaw(body.get("yaw").getAsFloat());
         if (body.has("pitch")) camera.camPitch(body.get("pitch").getAsFloat());
         if (body.has("zoom")) camera.zoom(body.get("zoom").getAsFloat());
@@ -808,25 +931,9 @@ public final class EditorServer {
             var ratio = AspectRatio.fromLabel(body.get("ratio").getAsString());
             if (ratio != null && Permissions.ratio(player, ratio)) camera.aspectRatio(ratio);
         }
-        if (body.has("targetX") && body.has("targetZ")) {
-            // A drag keeps the plane the frame lies on (targetY), so it lands where it was
-            // let go; a click on a spot aims at the ground there.
-            var world = camera.anchor().getWorld();
-            var tx = body.get("targetX").getAsDouble();
-            var tz = body.get("targetZ").getAsDouble();
-            var ty = body.has("targetY") ? body.get("targetY").getAsDouble()
-                    : world != null && world.isChunkLoaded((int) Math.floor(tx) >> 4, (int) Math.floor(tz) >> 4)
-                    ? world.getHighestBlockYAt((int) Math.floor(tx), (int) Math.floor(tz)) + 1.0
-                    : before.target().getY();
-            camera.aimY(ty);
-            var aim = new Location(world, tx, ty, tz);
-            moveTo(player, camera, plugin.render().standClear(aim, camera.camYaw(), camera.camPitch(), clearOf(camera, aim)));
-        } else if ((orbit && (body.has("yaw") || body.has("pitch"))) || body.has("zoom") || body.has("ratio")) {
-            // A wider frame may take in what stood behind the camera, a narrower one lets it come nearer.
-            var target = before.target();
-            camera.aimY(target.getY());
-            var aim = new Location(camera.anchor().getWorld(), target.getX(), target.getY(), target.getZ());
-            moveTo(player, camera, plugin.render().standClear(aim, camera.camYaw(), camera.camPitch(), clearOf(camera, aim)));
+        if (pose != null) {
+            camera.aimY(pose.aimY());
+            moveTo(player, camera, pose.anchor());
         }
         if (body.has("filter")) camera.colorFilter(plugin.filters().byId(body.get("filter").getAsString(), camera.colorFilter()));
         if (body.has("style")) camera.style(PhotoStyle.fromString(body.get("style").getAsString(), camera.style()));
@@ -888,15 +995,21 @@ public final class EditorServer {
         plugin.cameras().reposition(camera, anchor);
     }
 
-    private byte[] preview(CommandSender player, UUID id, Map<String, String> query) throws Exception {
+    /** @param change a change to draw as it would be, the camera left as it is; null for the camera as it is */
+    private byte[] preview(CommandSender player, UUID id, Map<String, String> query, JsonObject change) throws Exception {
         var width = (int) Math.max(64, Math.min(1024, number(query, "w")));
         var frameId = query.get("frame");
         var gridLabel = query.get("grid");
         var future = onMain(() -> {
             var camera = camera(player, id);
-            var ratio = camera.aspectRatio().value();
-            return plugin.render().capture(plugin.render().specFor(camera), width, Math.max(1, (int) Math.round(width / ratio)),
-                    null, null, chunksFor(camera), camera::sceneDepth);
+            var pose = change == null ? null : poseAfter(player, camera, change);
+            if (pose == null) {
+                var ratio = camera.aspectRatio().value();
+                return plugin.render().capture(plugin.render().specFor(camera), width, Math.max(1, (int) Math.round(width / ratio)),
+                        null, null, chunksFor(camera), camera::sceneDepth);
+            }
+            return plugin.render().capture(specAt(camera, pose), width, Math.max(1, (int) Math.round(width / pose.ratio().value())),
+                    null, null, chunksFor(camera), null);
         });
         var image = future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         var frame = frameId == null || frameId.isEmpty() ? null : plugin.frames().byId(frameId);

@@ -611,6 +611,47 @@ public final class RenderService {
     }
 
     /**
+     * Copies into {@code cache} the chunks a capture of {@code spec} at {@code ratio} reads,
+     * without drawing it. The web editor asks it before it says where a change lands, so
+     * the frame is read off the same blocks the picture will be drawn from: read before
+     * they are copied, rays crossing unloaded chunks meet nothing and the frame lands
+     * hundreds of blocks off, then moves once the preview has copied them. Too wide a
+     * frame for the capture budget is not copied. Main thread; completes on it.
+     */
+    public CompletableFuture<Void> copyFor(CaptureSpec spec, double ratio, ChunkCache cache) {
+        var world = spec.worldId() != null ? plugin.getServer().getWorld(spec.worldId()) : null;
+        if (world == null) return CompletableFuture.completedFuture(null);
+        int cx = (int) Math.floor(spec.x()) >> 4, cz = (int) Math.floor(spec.z()) >> 4;
+        if (!world.isChunkLoaded(cx, cz))
+            return world.getChunkAtAsync(cx, cz, false).thenCompose(chunk -> copyLoaded(world, spec, ratio, cache));
+        return copyLoaded(world, spec, ratio, cache);
+    }
+
+    private CompletableFuture<Void> copyLoaded(World world, CaptureSpec spec, double ratio, ChunkCache cache) {
+        var keys = chunkKeysFor(world, spec, ratio);
+        if (keys.size() > spec.chunkBudget()) return CompletableFuture.completedFuture(null);
+        return snapshotChunks(world, keys, world.getMinHeight(), world.getMaxHeight(),
+                spec.shading().readsLight(), biomeTints.enabled(), null, cache).thenApply(snapshot -> null);
+    }
+
+    /** The chunks a capture of {@code spec} at {@code ratio} reads. The camera's chunk must be loaded. */
+    private Set<Long> chunkKeysFor(World world, CaptureSpec spec, double ratio) {
+        var anchor = new Location(world, spec.x(), spec.y(), spec.z());
+        var frameShift = spec.frameShift();
+        var spanHeight = spec.frameHeight() / spec.zoom();
+        var direction = directionFrom(spec.yaw(), spec.pitch());
+        var basis = basisFrom(direction);
+        var eyeY = anchor.getY();
+        var planeCenter = anchor.toVector().add(basis[1].clone().multiply(spanHeight * frameShift));
+        var climb = -direction.getY();
+        var floorY = floorReference(world, anchor, eyeY) - spec.renderDepth();
+        var maxDistance = rayDistance(eyeY, floorY, climb, basis[1].getY(), spanHeight, frameShift, spec.maxCaptureArea());
+        var dropBelowEye = Math.max(0.0, (0.5 - frameShift) * spanHeight * basis[1].getY());
+        var maxBackoff = climb > 1.0e-6 ? Math.min(dropBelowEye / climb, maxDistance) : 0.0;
+        return chunkKeys(beamSlices(planeCenter, basis[0], basis[1], direction, spanHeight * ratio, spanHeight, maxBackoff, maxDistance));
+    }
+
+    /**
      * The capture once the camera's own chunk has been loaded, or found missing.
      */
     private CompletableFuture<List<RenderResult>> captureLoaded(World world, CaptureSpec spec,
@@ -652,9 +693,7 @@ public final class RenderService {
         var dropBelowEye = Math.max(0.0, (0.5 - frameShift) * spanHeight * up.getY());
         var maxBackoff = climb > 1.0e-6 ? Math.min(dropBelowEye / climb, maxDistance) : 0.0;
 
-        var beam = beamSlices(
-                planeCenter, right, up, direction, spanWidth, spanHeight, maxBackoff, maxDistance);
-        var chunkKeys = chunkKeys(beam);
+        var chunkKeys = chunkKeysFor(world, spec, ratio);
 
         var budget = spec.chunkBudget();
         if (chunkKeys.size() > budget)
