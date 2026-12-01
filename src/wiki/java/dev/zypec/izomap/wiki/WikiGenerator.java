@@ -104,9 +104,12 @@ public final class WikiGenerator {
                 .replace("__SCRIPTS__", "<script>Wiki.start();</script>")
                 .replace("__DATA__", json), StandardCharsets.UTF_8);
 
+        // Every stylesheet and script of the kit, so a file the kit gains is carried without a change here.
         Files.createDirectories(site.resolve("kit"));
-        for (var file : List.of("wiki.css", "wiki.js", "front.css", "theme.js", "content.js", "lightbox.js", "island.js"))
-            Files.copy(kit.resolve(file), site.resolve("kit").resolve(file), StandardCopyOption.REPLACE_EXISTING);
+        try (var files = Files.list(kit)) {
+            for (var file : files.filter(f -> f.toString().endsWith(".css") || f.toString().endsWith(".js")).toList())
+                Files.copy(file, site.resolve("kit").resolve(file.getFileName().toString()), StandardCopyOption.REPLACE_EXISTING);
+        }
         // The front page is drawn from content.md by the kit's content.js: the page is how, the file is what.
         for (var file : List.of("index.html", "try.html", "content.md", "accent.css", "icon.svg"))
             Files.writeString(site.resolve(file), read(wiki.resolve("site").resolve(file)).replace("__VERSION__", version),

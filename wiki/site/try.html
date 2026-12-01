@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg">
 <script>
 try {
-  const theme = localStorage.getItem('zypec-theme') || localStorage.getItem('pp-theme');
+  const theme = localStorage.getItem('zypec-theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
 } catch (unavailable) {}
 </script>

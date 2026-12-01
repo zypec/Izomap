@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg">
 <script>
 try {
-  const theme = localStorage.getItem('zypec-theme') || localStorage.getItem('pp-theme');
+  const theme = localStorage.getItem('zypec-theme');
   if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
 } catch (unavailable) {}
 </script>
@@ -27,9 +27,7 @@ try {
    buttons and the colors are the kit's, so it is still one of the house's pages. */
 :root{--hud:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   /* The film's base and the orange of what is printed along its edge. */
-  --film:#16110a;--film-edge:#e8a33a;--film-hole:#f3eee4}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--film:#0d0a06;--film-hole:#4a4136}}
-:root[data-theme=dark]{--film:#0d0a06;--film-hole:#4a4136}
+  --film:light-dark(#16110a,#0d0a06);--film-edge:#e8a33a;--film-hole:light-dark(#f3eee4,#4a4136)}
 
 .hero{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:48px;align-items:center;padding:64px 0 40px}
 /* The name in ink, underlined in film yellow like a word marked on a contact sheet. As the page opens
@@ -41,9 +39,6 @@ try {
 @keyframes brandin{from{opacity:0;filter:blur(8px);transform:translateY(.12em)}to{opacity:1;filter:none;transform:none}}
 @keyframes marker{from{background-size:0% 100%}to{background-size:100% 100%}}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
-/* What is not out yet sits beside the button as words, underlined with dots, since it leads nowhere yet. */
-.soonbadge{display:inline-flex;align-items:center;height:44px;padding:0 10px;font-weight:600;font-size:15px;color:var(--muted);
-  text-decoration:underline dotted;text-decoration-color:var(--line-2);text-decoration-thickness:2px;text-underline-offset:6px;cursor:default}
 
 /* ── The viewfinder: the photo, the camera's corners and its readouts over it. ── */
 .viewfinder{margin:0;position:relative;border-radius:18px;overflow:hidden;background:var(--stage);
@@ -216,10 +211,7 @@ section>.prose p{margin:0;color:var(--muted);font-size:14px}
 <script src="kit/content.js"></script>
 <script src="kit/lightbox.js"></script>
 <script>
-const {escape, inline} = Content;
-
-const button = ([words, href, primary]) =>
-  `<a class="btn${primary ? ' primary' : ''}" href="${escape(href)}">${inline(words)}</a>`;
+const {escape, inline, button, soon} = Content;
 const read = ([label, value], extra) => `<span class="read${extra ? ' extra' : ''}"><span>${inline(label)}</span>${inline(value)}</span>`;
 
 /**
@@ -236,7 +228,7 @@ Content.kind('hero', block => {
   return `<section class="hero"><div><p class="kicker">${inline(block.one('kicker'))}</p><h1 class="brand">${inline(block.one('title'))}</h1>`
     + `<div class="lede">${block.html}</div><div class="cta">`
     + block.pairs('button').map(button).join('')
-    + (block.one('badge') ? `<span class="soonbadge">${inline(block.one('badge'))}</span>` : '') + '</div>'
+    + soon(block.one('badge')) + '</div>'
     + (block.one('note') ? `<p class="note" style="margin-top:14px">${inline(block.one('note'))}</p>` : '') + '</div>'
     + (src ? `<figure class="viewfinder" id="hero" style="--across:${across};--down:${down}"><img src="${escape(src)}" alt="${escape(alt || '')}" width="2048" height="1152">`
       + (other ? `<img class="other" src="${escape(other)}" alt="${escape(otherAlt || '')}" width="2048" height="1152" aria-hidden="true">` : '')

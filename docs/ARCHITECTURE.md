@@ -1405,7 +1405,7 @@ table without a server, so the ray walk itself is testable.
 
 `./gradlew generateWiki` writes `build/site`: the front page (`wiki/site/index.html`) and the wiki
 (`wiki/guides/*.md` plus a reference read off the shipped files), drawn with the shared kit from
-`zypec/zypec.github.io` (`kit/`: template, `wiki.js`, `wiki.css`, `front.css`, `theme.js`). The
+`zypec/zypec.github.io` (`kit/`: the template and every stylesheet and script beside it). The
 generator reads the kit from `../zypec.github.io/kit` or `-Pkit=<folder>`. `.github/workflows/site.yml`
 publishes it to <https://zypec.github.io/Izomap/>.
 

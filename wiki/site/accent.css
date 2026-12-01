@@ -1,8 +1,6 @@
 /* Izomap's colors over the kit: the yellow of a film box, deep enough in light to be read on white. */
-:root{--accent:#7a5600;--accent-ink:#664800;--accent-soft:#7a560012;--accent-line:#7a560040}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--accent:#e3b12a;--accent-ink:#efc24a;--accent-soft:#e3b12a17;
-  --accent-line:#e3b12a45}}
-:root[data-theme=dark]{--accent:#e3b12a;--accent-ink:#efc24a;--accent-soft:#e3b12a17;--accent-line:#e3b12a45}
+:root{--accent:light-dark(#7a5600,#e3b12a);--accent-ink:light-dark(#664800,#efc24a);
+  --accent-soft:light-dark(#7a560012,#e3b12a17);--accent-line:light-dark(#7a560040,#e3b12a45)}
 header h1 img,header .home img{display:block;width:16px;height:16px}
 /* The name is set in Helvetica Neue Bold wherever it is read. A device that has it (Apple's) uses its own;
    anything else gets TeX Gyre Heros Bold, a free Helvetica, cut down to Basic Latin and renamed as its
