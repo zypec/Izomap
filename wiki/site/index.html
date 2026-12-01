@@ -83,30 +83,45 @@ try {
 @keyframes lock{0%{transform:scale(1.7);opacity:0}60%{transform:scale(1);opacity:1;border-color:#fff}75%,90%{border-color:#e3b12a}100%{border-color:#fff}}
 @keyframes shutter{0%{opacity:.55}100%{opacity:0}}
 
-/* ── Features: each one a camera button, marked with its letters. ── */
-.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
-.feature{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:22px}
-.feature b{display:block;font-size:16.5px;letter-spacing:-.01em;margin-bottom:6px}
-.feature p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.6}
-.feature .code{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 10px;margin-bottom:14px;border-radius:8px;
-  font:500 13px/1 var(--hud);letter-spacing:.08em;color:var(--ink);background:var(--sunk);
-  box-shadow:inset 0 1px 0 #ffffff80,inset 0 -2px 0 #0000001a,0 0 0 1px var(--line-2)}
-.feature .code::before{content:"";width:6px;height:6px;border-radius:50%;background:#e3b12a;margin-right:8px;box-shadow:0 0 6px #e3b12a99}
-.feature .code{grid-auto-flow:column}
-
-/* ── Steps, counted the way a camera counts its frames. ── */
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px;counter-reset:step}
-.step{padding:22px;border-radius:var(--r);background:var(--sunk);border:1px solid var(--line)}
-.step::before{counter-increment:step;content:counter(step,decimal-leading-zero);display:inline-block;margin-bottom:12px;padding:5px 9px 5px 22px;
-  font:500 14px/1 var(--hud);letter-spacing:.06em;color:#f3e3b8;background:#1b1406 no-repeat 8px 50%/8px 9px;border-radius:6px;
-  background-image:linear-gradient(135deg,#e3b12a 50%,transparent 50%),linear-gradient(45deg,transparent 50%,#e3b12a 50%)}
-.step b{display:block;margin-bottom:4px}
-.step p{margin:0;color:var(--ink-2);font-size:14.5px}
-.step code,.feature code{font-family:var(--mono);font-size:.88em;background:var(--panel);padding:1px 6px;border-radius:5px}
+/* ── Features and steps: slides of the film. Each is a 35mm slide, its card mount marked with the camera's
+   letters for it and its number on the roll, its name written along the foot, and in its window the film
+   itself, not hidden by the mount: the frame with its holes above and below and the film's edge printed with
+   the frame's number, the same roll the gallery is cut from. A feature's frame holds a photo Izomap took of
+   it; a step's holds its number, exposed large. What each says is under its slide. ── */
+main{counter-reset:roll}
+.features,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px;margin-top:20px}
+.slide{margin:0;min-width:0;counter-increment:roll}
+.mount{position:relative;padding:10% 8% 15%;border-radius:10px;background:light-dark(#f1ece2,#e6dfd2);
+  box-shadow:0 1px 0 #fff8 inset,0 0 0 1px #0000001f,0 14px 24px -16px #000a}
+.mount .code,.mount .no{position:absolute;top:3.2%;font:500 11px/1 var(--hud);letter-spacing:.12em}
+.mount .code{left:8%;color:#7a5600}
+.mount .no{right:8%;color:#8b8276}
+.mount .no::before{content:counter(roll,decimal-leading-zero)}
+/* A step says its number large in its window; the mount does not say it again. */
+.steps .mount .no{display:none}
+.mount .label{position:absolute;left:8%;right:8%;bottom:4%;font:600 13px/1.2 var(--body);color:#2b2419;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mount .win{display:block;position:relative;overflow:hidden;border-radius:3px;background:var(--film);padding:14px 6px 22px;
+  box-shadow:inset 0 0 0 1px #0004}
+.mount .win::before,.mount .win::after{content:"";position:absolute;left:0;right:0;height:8px;opacity:.9;
+  background:radial-gradient(circle at 50% 50%,var(--film-hole) 0 2.3px,transparent 2.7px) 0 0/14px 8px repeat-x}
+.mount .win::before{top:3px}
+.mount .win::after{bottom:3px}
+.mount .frame{display:block;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:#000}
+.mount .frame img{width:100%;height:100%;object-fit:cover;display:block}
+/* A step's frame: its number, printed into the dark the way a camera prints its data onto a picture. */
+.steps .frame{display:grid;place-items:center;background:radial-gradient(120% 120% at 30% 20%,#2a2015,#120d07);
+  font:500 clamp(38px,5vw,56px)/1 var(--hud);letter-spacing:.04em;color:#ffb43a;text-shadow:0 0 14px #ff8a0080}
+.mount .edge{position:absolute;left:8px;right:8px;bottom:12px;display:flex;justify-content:space-between;
+  font:500 7.5px/1 var(--hud);letter-spacing:.14em;color:var(--film-edge)}
+.mount .edge .n::before{content:"\25B8 " counter(roll) "A"}
+.slide>p,.slide>div:not(.mount){margin:12px 2px 0;color:var(--ink-2);font-size:14px;line-height:1.55}
+.slide p{margin:0}
+.slide code{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:1px 6px;border-radius:5px}
 
 /* ── The gallery: frames on a strip of film. Frames side by side touch, so each row is one strip, its
    holes running along both edges and its frame numbers printed between them. ── */
-.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:22px;margin-top:16px;counter-reset:frame}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:22px;margin-top:16px}
 .gallery figure{margin:0;cursor:zoom-in;min-width:0}
 .gallery .frame{position:relative;background:var(--film);padding:22px 7px 34px}
 /* The holes: a row of rounded squares along the top and the foot. */
@@ -118,7 +133,7 @@ try {
 /* What the film's edge says: its name and the frame's number, as a film prints them. */
 .gallery .edge{position:absolute;left:10px;right:10px;bottom:18px;display:flex;justify-content:space-between;font:500 8.5px/1 var(--hud);
   letter-spacing:.14em;color:var(--film-edge);opacity:.85}
-.gallery .edge .n::before{counter-increment:frame;content:"\25B8 " counter(frame) "A"}
+.gallery .edge .n::before{counter-increment:roll;content:"\25B8 " counter(roll) "A"}
 .gallery figcaption{padding:10px 12px 0 2px;font-size:13px;color:var(--muted);line-height:1.5}
 .gallery figcaption .shot{display:block;margin-top:3px;font:500 11.5px var(--hud);letter-spacing:.03em;color:var(--ink-2)}
 .gallery figure:hover img{filter:brightness(1.06)}
@@ -148,7 +163,8 @@ try {
   text-transform:uppercase;transition:max-width .42s var(--spring),opacity .25s,margin .42s var(--spring)}
 .filterisland button[aria-pressed=true] .label{max-width:var(--w);opacity:1;margin-left:8px;transition-delay:0s,.08s,0s}
 @media (prefers-reduced-motion:reduce){.filterisland .label,.filterisland button{transition:none}}
-@media (max-width:560px){.filterisland button{height:36px;padding:0 9px}.filterisland svg{width:17px;height:17px}.filterisland .label{font-size:11.5px}}
+@media (max-width:560px){
+  .features,.steps{grid-template-columns:1fr}.filterisland button{height:36px;padding:0 9px}.filterisland svg{width:17px;height:17px}.filterisland .label{font-size:11.5px}}
 
 /* ── What is coming, on the camera's screen. ── */
 .notice{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:var(--r);background:var(--stage);color:#ece6d6;
@@ -163,7 +179,7 @@ dialog.lightbox img{image-rendering:pixelated}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
   .brand{font-size:56px}
-  .features,.steps{grid-template-columns:1fr}
+  .features,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters{grid-template-columns:1fr}
 }
@@ -241,11 +257,21 @@ Content.kind('hero', block => {
       + '</figure>' : '') + '</section>';
 });
 
-Content.kind('feature', block => `<div class="feature">`
-  + (block.one('code') ? `<span class="code" aria-hidden="true">${inline(block.one('code'))}</span>` : '')
-  + `<b>${inline(block.one('name'))}</b>${block.html}</div>`, 'features');
+/**
+ * A slide of the roll: the mount with its letters, its number and its name, the frame in its window on the film
+ * with the film's edge under it, and what it says below. The numbers count on from slide to slide, features
+ * first and the steps after them, as the frames of one film do.
+ */
+const slide = (block, frame, letters) => `<figure class="slide"><div class="mount">`
+  + `${letters ? `<span class="code" aria-hidden="true">${inline(letters)}</span>` : ''}<span class="no" aria-hidden="true"></span>`
+  + `<span class="win">${frame}<span class="edge" aria-hidden="true"><span>IZOMAP 128</span><span class="n"></span></span></span>`
+  + `<b class="label">${inline(block.one('name'))}</b></div><div>${block.html}</div></figure>`;
 
-Content.kind('step', block => `<div class="step"><b>${inline(block.one('name'))}</b>${block.html}</div>`, 'steps');
+Content.kind('feature', block => slide(block, `<span class="frame">${block.one('image')
+  ? `<img src="${escape(block.one('image'))}" alt="" loading="lazy" width="512" height="320">` : ''}</span>`, block.one('code')), 'features');
+
+let steps = 0;
+Content.kind('step', block => slide(block, `<span class="frame" aria-hidden="true">${String(++steps).padStart(2, '0')}</span>`), 'steps');
 
 Content.kind('gallery', block => `<div class="gallery" id="pictures">` + block.pairs('picture').map(([src, caption, shot]) =>
   `<figure><div class="frame"><img src="${escape(src)}" alt="${escape(caption || '')}" loading="lazy" width="1024" height="640">`

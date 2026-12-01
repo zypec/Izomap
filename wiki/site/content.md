@@ -13,9 +13,9 @@
             switch named Name, on while the image shows, off for the other picture),
             readout: Label | Value (any number: the camera's settings for the picture, written over it as a
             viewfinder does, the first half along its top and the rest along its foot); then the opening words
-  feature   name, code (the few letters on its button, as a camera marks one: LV, ISO, AF); then what it says.
-            Features side by side form a grid
-  step      name; then what it says. Steps side by side form a row, counted like frames on a film
+  feature   name, code (the few letters a camera marks the function with: LV, ISO, AF), image (a photo of it,
+            shown in the slide's window); then what it says. Features are slides of one film, side by side
+  step      name; then what it says. Steps are the next slides of the same film, their numbers in the window
   gallery   picture: file | caption | how it was shot (any number); the pictures are frames on a strip of
             film, and a picture opens large when clicked
   filters   folder (where the filter pictures are), filter: file name | button (any number, the first is shown first),
@@ -49,6 +49,7 @@ seen by every player, with no resource pack.
 ::: feature
 name: A live preview in your hand
 code: LV
+image: gallery/town.png
 
 The map in your off hand shows what the camera sees, updated with every click. Turn, tilt, zoom and move it
 until the frame is right, before a single photo is taken.
@@ -57,6 +58,7 @@ until the frame is right, before a single photo is taken.
 ::: feature
 name: Isometric, or the horizon
 code: ISO
+image: gallery/village.png
 
 An orthographic camera, like an isometric game: the classic 30 degree view of a whole town, or a low shot
 across the sea with a sky behind it.
@@ -65,6 +67,7 @@ across the sea with a sky behind it.
 ::: feature
 name: Light, shadow and sky
 code: SKY
+image: gallery/night.png
 
 Sun shadows, ambient occlusion and dark interiors. Dawn, day, dusk and night skies, with the sun, the moon in
 its phase and stars that stay put as the camera turns.
@@ -73,6 +76,7 @@ its phase and stars that stay put as the camera turns.
 ::: feature
 name: Depth of field
 code: AF
+image: gallery/focus.png
 
 Keep one distance sharp and let the rest fall away: a miniature tilt-shift look on a tilted camera, a subject
 lifted off its background on a level one.
@@ -81,6 +85,7 @@ lifted off its background on a level one.
 ::: feature
 name: Real maps on real walls
 code: MAP
+image: gallery/fog.png
 
 Every photo is cut into 128x128 maps in item frames. They survive restarts, never change unless you retake
 them, and come down whole if a frame is broken.
@@ -89,6 +94,7 @@ them, and come down whole if a frame is broken.
 ::: feature
 name: Every cost is yours to set
 code: SET
+image: gallery/textures.png
 
 Permissions decide how large and how expensive a photo may be, per group. Colors, filters, frames and every
 message are plain files you can change.
