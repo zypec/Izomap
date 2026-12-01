@@ -85,6 +85,7 @@ public final class WikiGenerator {
     private void write(Path site) throws IOException {
         copyTree(wiki.resolve("gallery"), site.resolve("gallery"));
         copyTree(wiki.resolve("site").resolve("fonts"), site.resolve("fonts"));
+        copyTree(wiki.resolve("site").resolve("scenes"), site.resolve("scenes"));
         var guides = guides();
         Map<String, Object> siteData = yaml(wiki.resolve("site.yml"));
 

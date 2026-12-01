@@ -15,7 +15,11 @@
             viewfinder does, the first half along its top and the rest along its foot); then the opening words
   feature   name, code (the few letters a camera marks the function with: LV, ISO, AF), image (a photo of it,
             shown in the slide's window); then what it says. Features are slides of one film, side by side
-  step      name; then what it says. Steps are the next slides of the same film, their numbers in the window
+  step      name, scene: what its frame shows | picture (place, the camera taken from the hotbar and set down
+            on a block, its view opening at the isometric angle, drawn and needing no picture; aim, the picture swinging into frame with the map in hand following it; hang,
+            the photo, four maps across and three down and already framed, going up on a stone wall map by map;
+            scenes/README.txt says how it is made); then what it says. Steps are the next frames of the
+            same film, run through a projector beside the words of all of them, one frame after another
   gallery   picture: file | caption | how it was shot (any number); the pictures are frames on a strip of
             film, and a picture opens large when clicked
   filters   folder (where the filter pictures are), filter: file name | button (any number, the first is shown first),
@@ -104,18 +108,21 @@ message are plain files you can change.
 
 ::: step
 name: Place a camera
+scene: place
 
 Right-click a block with the camera from `/izocam item`. It starts at the classic isometric angle.
 :::
 
 ::: step
 name: Aim it
+scene: aim | gallery/town.png
 
 Click the camera to turn, tilt, zoom or move it, and watch the preview map in your off hand follow.
 :::
 
 ::: step
 name: Take it, hang it
+scene: hang | scenes/photo.png
 
 Pick a size from one map to 16x9, take the photo, and hang it on any wall with a ghost that shows where it will go.
 :::

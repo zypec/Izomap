@@ -83,23 +83,22 @@ try {
 @keyframes lock{0%{transform:scale(1.7);opacity:0}60%{transform:scale(1);opacity:1;border-color:#fff}75%,90%{border-color:#e3b12a}100%{border-color:#fff}}
 @keyframes shutter{0%{opacity:.55}100%{opacity:0}}
 
-/* ── Features and steps: slides of the film. Each is a 35mm slide, its card mount marked with the camera's
-   letters for it and its number on the roll, its name written along the foot, and in its window the film
-   itself, not hidden by the mount: the frame with its holes above and below and the film's edge printed with
-   the frame's number, the same roll the gallery is cut from. A feature's frame holds a photo Izomap took of
-   it; a step's holds its number, exposed large. What each says is under its slide. ── */
+/* ── Features: slides of the film. Each is a 35mm slide, its card mount marked with the camera's letters for
+   it and its number on the roll, its name written along the foot, and in its window the film itself, not
+   hidden by the mount: the frame with its holes above and below and the film's edge printed with the frame's
+   number, the same roll the gallery is cut from. The frame holds a photo Izomap took of it, and what each
+   says is under its slide. Mounts came in white card and in black plastic: the page takes the one that sits
+   on its own ground, so a dark page has no pale cards glaring off it. ── */
 main{counter-reset:roll}
-.features,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px;margin-top:20px}
+.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px;margin-top:20px}
 .slide{margin:0;min-width:0;counter-increment:roll}
-.mount{position:relative;padding:10% 8% 15%;border-radius:10px;background:light-dark(#f1ece2,#e6dfd2);
-  box-shadow:0 1px 0 #fff8 inset,0 0 0 1px #0000001f,0 14px 24px -16px #000a}
+.mount{position:relative;padding:10% 8% 15%;border-radius:10px;background:light-dark(#f1ece2,#221e18);
+  box-shadow:0 1px 0 light-dark(#fff8,#ffffff14) inset,0 0 0 1px light-dark(#0000001f,#ffffff12),0 14px 24px -16px #000a}
 .mount .code,.mount .no{position:absolute;top:3.2%;font:500 11px/1 var(--hud);letter-spacing:.12em}
-.mount .code{left:8%;color:#7a5600}
-.mount .no{right:8%;color:#8b8276}
+.mount .code{left:8%;color:light-dark(#7a5600,#e3b12a)}
+.mount .no{right:8%;color:light-dark(#8b8276,#82786a)}
 .mount .no::before{content:counter(roll,decimal-leading-zero)}
-/* A step says its number large in its window; the mount does not say it again. */
-.steps .mount .no{display:none}
-.mount .label{position:absolute;left:8%;right:8%;bottom:4%;font:600 13px/1.2 var(--body);color:#2b2419;
+.mount .label{position:absolute;left:8%;right:8%;bottom:4%;font:600 13px/1.2 var(--body);color:light-dark(#2b2419,#e9e1d2);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mount .win{display:block;position:relative;overflow:hidden;border-radius:3px;background:var(--film);padding:14px 6px 22px;
   box-shadow:inset 0 0 0 1px #0004}
@@ -109,15 +108,128 @@ main{counter-reset:roll}
 .mount .win::after{bottom:3px}
 .mount .frame{display:block;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:#000}
 .mount .frame img{width:100%;height:100%;object-fit:cover;display:block}
-/* A step's frame: its number, printed into the dark the way a camera prints its data onto a picture. */
-.steps .frame{display:grid;place-items:center;background:radial-gradient(120% 120% at 30% 20%,#2a2015,#120d07);
-  font:500 clamp(38px,5vw,56px)/1 var(--hud);letter-spacing:.04em;color:#ffb43a;text-shadow:0 0 14px #ff8a0080}
 .mount .edge{position:absolute;left:8px;right:8px;bottom:12px;display:flex;justify-content:space-between;
   font:500 7.5px/1 var(--hud);letter-spacing:.14em;color:var(--film-edge)}
 .mount .edge .n::before{content:"\25B8 " counter(roll) "A"}
 .slide>p,.slide>div:not(.mount){margin:12px 2px 0;color:var(--ink-2);font-size:14px;line-height:1.55}
 .slide p{margin:0}
-.slide code{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:1px 6px;border-radius:5px}
+.slide code,.howsteps code{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:1px 6px;border-radius:5px}
+
+/* ── How it works: the next frames of the roll, run through a projector. One frame is in the gate at a time,
+   and while it is there what it shows happens: the camera comes down on its block, then turns and zooms
+   until the frame is right with the map in the off hand following it, then the photo goes up on a wall one
+   map at a time. When it is done the film pulls on to the next frame, its holes moving with it, and the step
+   beside it lights. The words are all there beside the film, so nothing is only said by the picture.
+   It runs while it is on screen, holds while the pointer is over it, and any step can be chosen. With reduced
+   motion it does not run: each frame shows how it ends, and choosing a step cuts to it. ── */
+.howto{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 36px;align-items:center;margin-top:20px;--dur:5.6s}
+.projector{position:relative;overflow:hidden;border-radius:10px;background:var(--film);box-shadow:0 0 0 1px var(--line),0 30px 60px -34px #000a}
+.reel{display:flex;transform:translateX(calc(var(--at,0) * -100%));transition:transform .9s cubic-bezier(.75,0,.2,1)}
+.take{position:relative;flex:0 0 100%;padding:22px 7px 34px;counter-increment:roll}
+.take::before,.take::after{content:"";position:absolute;left:0;right:0;height:9px;opacity:.9;
+  background:radial-gradient(circle at 50% 50%,var(--film-hole) 0 2.6px,transparent 3px) 0 0/16px 9px repeat-x}
+.take::before{top:6px}
+.take::after{bottom:5px}
+.take .edge{position:absolute;left:10px;right:10px;bottom:18px;display:flex;justify-content:space-between;font:500 8.5px/1 var(--hud);
+  letter-spacing:.14em;color:var(--film-edge);opacity:.85}
+.take .edge .n::before{content:"\25B8 " counter(roll) "A"}
+.scene{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-radius:3px;background:radial-gradient(120% 120% at 30% 20%,#2a2015,#120d07)}
+.scene>*{position:absolute}
+.scene img{display:block}
+/* What the camera writes over its picture: the step's few letters, and LIVE blinking while it is aimed. */
+.scene .tag{top:9px;left:11px;display:flex;align-items:center;gap:6px;font:500 10.5px/1 var(--hud);letter-spacing:.1em;color:#fff;
+  text-shadow:0 1px 2px #000c}
+.scene .tag i{width:7px;height:7px;border-radius:50%;background:#ff4d3a;box-shadow:0 0 6px #ff4d3a}
+.scene .number{inset:0;display:grid;place-items:center;font:500 clamp(38px,5vw,56px)/1 var(--hud);color:#ffb43a;text-shadow:0 0 14px #ff8a0080}
+
+/* Place: a few blocks of grass seen as Izomap sees them, the camera in the hotbar below. The pointer comes to
+   the middle block, the game outlines it, a right click sets the camera down on it and the hotbar's slot
+   empties, and the camera's view opens out from its lens at the classic isometric angle. The picture is one
+   drawing, so its parts move in its own units. Its pictures are the game's textures drawn large beforehand
+   (scenes/), so no browser smooths them and no seam shows between blocks. */
+.place svg{inset:0;width:100%;height:100%}
+.place .outline,.place .pointer,.place .item{opacity:0}
+.place .ring{transform-box:fill-box;transform-origin:center;opacity:0}
+.place .pointer{transform:translate(163px,98px)}
+.place .view{transform-origin:152px 64px}
+.take.on .place .pointer{animation:pointer 2s .2s both}
+.take.on .place .outline{animation:outline 2s .2s both}
+.take.on .place .item{animation:item 1.3s both}
+.take.on .place .cam{animation:set .6s cubic-bezier(.3,0,.4,1) 1.2s both}
+.take.on .place .ring{animation:ripple .7s ease-out 1.2s both}
+.take.on .place .view{animation:open .7s cubic-bezier(.2,.8,.3,1) 1.9s both}
+.take.on .place .tag{animation:show .3s 2.3s both}
+@keyframes pointer{0%{opacity:0;transform:translate(255px,150px)}10%{opacity:1}45%,55%{transform:translate(163px,98px)}
+  50%{transform:translate(163px,98px) scale(.85)}85%{opacity:1}100%{opacity:0}}
+@keyframes outline{0%,30%{opacity:0}35%,58%{opacity:1}62%,100%{opacity:0}}
+@keyframes item{0%,95%{opacity:1}100%{opacity:0}}
+@keyframes set{0%{transform:translateY(-14px);opacity:0}40%{opacity:1}65%{transform:none}82%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes open{from{scale:0;opacity:0}}
+@keyframes ripple{from{opacity:.9;scale:.4}to{opacity:0;scale:1.6}}
+@keyframes show{from{opacity:0}}
+
+/* Aim: the picture swinging as the camera is turned, tilted and zoomed, until it settles and the focus locks
+   in yellow; in the corner the map in the off hand, drawn in map pixels, following every move. */
+.aim .world{inset:0;width:100%;height:100%;object-fit:cover}
+.aim .hand{right:5%;bottom:7%;width:24%;aspect-ratio:1;overflow:hidden;border:3px solid #c9a77a;border-radius:2px;background:#000;
+  box-shadow:0 8px 16px -6px #000c}
+.aim .hand img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.aim .corner{width:18px;height:18px;border:2px solid #fff;filter:drop-shadow(0 1px 2px #0008)}
+.aim .tl{top:12%;left:4%;border-right:0;border-bottom:0}
+.aim .tr{top:12%;right:4%;border-left:0;border-bottom:0}
+.aim .bl{bottom:7%;left:4%;border-right:0;border-top:0}
+.aim .br{bottom:7%;right:4%;border-left:0;border-top:0}
+.aim .af{left:50%;top:50%;width:13%;aspect-ratio:3/2;translate:-50% -50%;border:1.5px solid #e3b12a;border-radius:3px;filter:drop-shadow(0 1px 2px #0008)}
+.take.on .aim .world,.take.on .aim .hand img{animation:aim 3s cubic-bezier(.45,0,.25,1) .3s both}
+.take.on .aim .af{animation:focus 3.4s both}
+.take.on .aim .tag i{animation:blink 1.2s steps(1) infinite}
+@keyframes aim{0%{transform:scale(1.45) translate(9%,-7%) rotate(5deg)}30%{transform:scale(1.3) translate(-7%,4%) rotate(-3deg)}
+  62%{transform:scale(1.12) translate(3%,2%) rotate(1deg)}100%{transform:none}}
+@keyframes focus{0%,88%{border-color:#fff;scale:1.6;opacity:.7}96%{scale:1;opacity:1;border-color:#fff}100%{border-color:#e3b12a}}
+
+/* Take it, hang it: the game's own wall, eight blocks of stone bricks across and four up over a row of grass,
+   seen face on, one block an eighth of the frame. The shutter falls, the ghost shows where the photo will go,
+   and it goes up four maps across and three down, one after another, in the invisible item frames Izomap hangs
+   them in, so the maps meet edge to edge; the photo wears one of Izomap's own frames, Gold, drawn into it as
+   the plugin draws it. Once all twelve are up, the photo is laid over them whole, so no seam shows where two
+   maps meet. Wall and photo are drawn large beforehand (scenes/README.txt). */
+.hang .wall{inset:0;background:url(scenes/wall.png) 0 0/100% 100%}
+.hang .shade{inset:0;background:radial-gradient(85% 95% at 50% 42%,#0000 45%,#0008);pointer-events:none}
+.hang .ghost,.hang .photo,.hang .whole{left:25%;top:20%;width:50%;height:60%}
+.hang .ghost{border:1.5px dashed #ffffffcc;background:#ffffff1f;opacity:0}
+.hang .photo{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+.hang .tile{background:var(--src) var(--x) var(--y)/400% 300%}
+.hang .whole{background:var(--src) 0 0/100% 100%;box-shadow:2px 3px 0 #0005}
+.hang .flash{inset:0;background:#fff;opacity:0;pointer-events:none}
+.take.on .hang .flash{animation:shutter .5s ease-out .3s both}
+.take.on .hang .ghost{animation:ghost 1.3s .6s both}
+.take.on .hang .tile{animation:hangup .3s var(--spring) calc(1.5s + var(--i) * 80ms) both}
+.take.on .hang .whole{animation:show 1ms 2.7s both}
+.take.on .hang .tag{animation:show .3s 2.9s both}
+@keyframes ghost{0%{opacity:0}20%,80%{opacity:1}100%{opacity:0}}
+@keyframes hangup{from{opacity:0;scale:.6}}
+
+/* The steps beside the film: the one in the gate lit, a thread along its edge filling as long as it stays. */
+.howsteps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.howsteps li{position:relative;padding:14px 16px 14px 22px;border-radius:var(--r);cursor:pointer;transition:background-color .3s}
+.howsteps li:hover{background:var(--hover)}
+.howsteps li.on{background:var(--accent-soft)}
+.howsteps button{display:flex;align-items:baseline;gap:12px;padding:0;border:0;background:none;color:var(--ink-2);font:600 16px/1.3 var(--body);
+  text-align:left;cursor:pointer}
+.howsteps button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.howsteps .num{font:500 12.5px/1 var(--hud);letter-spacing:.1em;color:var(--muted)}
+.howsteps .say{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.55;transition:color .3s}
+.howsteps .say p{margin:0}
+.howsteps li.on button{color:var(--ink)}
+.howsteps li.on .num{color:var(--accent)}
+.howsteps li.on .say{color:var(--ink-2)}
+.howsteps .bar{position:absolute;left:9px;top:14px;bottom:14px;width:2px;border-radius:2px;background:var(--line);overflow:hidden}
+.howsteps .fill{position:absolute;inset:0;background:var(--accent);transform-origin:top;scale:1 0}
+.howsteps li.on .fill{animation:thread var(--dur) linear both}
+@keyframes thread{from{scale:1 0}to{scale:1 1}}
+/* Off screen, or the tab hidden, nothing runs; under the pointer the film holds the frame it has. */
+.howto.away .take *,.howto.away .fill,.howto.hold .fill{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.howsteps .bar{display:none}.reel{transition:none}}
 
 /* ── The gallery: frames on a strip of film. Frames side by side touch, so each row is one strip, its
    holes running along both edges and its frame numbers printed between them. ── */
@@ -164,7 +276,7 @@ main{counter-reset:roll}
 .filterisland button[aria-pressed=true] .label{max-width:var(--w);opacity:1;margin-left:8px;transition-delay:0s,.08s,0s}
 @media (prefers-reduced-motion:reduce){.filterisland .label,.filterisland button{transition:none}}
 @media (max-width:560px){
-  .features,.steps{grid-template-columns:1fr}.filterisland button{height:36px;padding:0 9px}.filterisland svg{width:17px;height:17px}.filterisland .label{font-size:11.5px}}
+  .features{grid-template-columns:1fr}.filterisland button{height:36px;padding:0 9px}.filterisland svg{width:17px;height:17px}.filterisland .label{font-size:11.5px}}
 
 /* ── What is coming, on the camera's screen. ── */
 .notice{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;border-radius:var(--r);background:var(--stage);color:#ece6d6;
@@ -179,7 +291,8 @@ dialog.lightbox img{image-rendering:pixelated}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;gap:28px;padding-top:36px}
   .brand{font-size:56px}
-  .features,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .features{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .howto{grid-template-columns:1fr}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .filters{grid-template-columns:1fr}
 }
@@ -260,7 +373,7 @@ Content.kind('hero', block => {
 /**
  * A slide of the roll: the mount with its letters, its number and its name, the frame in its window on the film
  * with the film's edge under it, and what it says below. The numbers count on from slide to slide, features
- * first and the steps after them, as the frames of one film do.
+ * first and the steps' frames after them, as the frames of one film do.
  */
 const slide = (block, frame, letters) => `<figure class="slide"><div class="mount">`
   + `${letters ? `<span class="code" aria-hidden="true">${inline(letters)}</span>` : ''}<span class="no" aria-hidden="true"></span>`
@@ -270,8 +383,66 @@ const slide = (block, frame, letters) => `<figure class="slide"><div class="moun
 Content.kind('feature', block => slide(block, `<span class="frame">${block.one('image')
   ? `<img src="${escape(block.one('image'))}" alt="" loading="lazy" width="512" height="320">` : ''}</span>`, block.one('code')), 'features');
 
-let steps = 0;
-Content.kind('step', block => slide(block, `<span class="frame" aria-hidden="true">${String(++steps).padStart(2, '0')}</span>`), 'steps');
+/**
+ * The place scene, drawn once over pictures made from the game's own textures (scenes/README.txt): three by three
+ * blocks of grass in isometric view, the camera set on the middle one as the game shows it, a spyglass, the
+ * cone of its view, the outline the game draws round the face under the pointer, the pointer, and the hotbar
+ * with the camera in its chosen slot. A top face is 48 wide and 24 high and a block is 24 tall; the hotbar is
+ * drawn one unit to a pixel of the game's interface.
+ */
+const PLACE = (() => {
+  const A = 24, H = 12, [x, y] = [160, 96];
+  const outline = `<polygon class="outline" points="${x},${y - H} ${x + A},${y} ${x},${y + H} ${x - A},${y}" fill="none" stroke="#000" `
+    + 'stroke-opacity=".8" stroke-width="1.3"/>';
+  const view = '<defs><linearGradient id="beam" x1="152" y1="64" x2="30" y2="130" gradientUnits="userSpaceOnUse">'
+    + '<stop offset="0" stop-color="#e3b12a" stop-opacity=".55"/><stop offset="1" stop-color="#e3b12a" stop-opacity="0"/></linearGradient></defs>'
+    + '<g class="view"><polygon points="152,64 16,92 50,158" fill="url(#beam)"/>'
+    + '<line x1="152" y1="64" x2="33" y2="124" stroke="#e3b12a" stroke-opacity=".6" stroke-dasharray="3 3"/></g>';
+  const pointer = '<g class="pointer"><path d="M0 0v14l3.6-3.4 2.9 5.9 2.4-1.1-2.8-5.7H11z" fill="#fff" stroke="#000" stroke-width="1.1" stroke-linejoin="round"/></g>';
+  return '<svg viewBox="0 0 320 200" aria-hidden="true"><ellipse cx="160" cy="150" rx="96" ry="22" fill="#000" opacity=".35"/>'
+    + '<image href="scenes/blocks.png" width="320" height="200"/>'
+    + `<ellipse class="ring" cx="${x}" cy="${y}" rx="${A}" ry="${H}" fill="none" stroke="#e3b12a" stroke-width="1.5"/>`
+    + '<image class="cam" href="scenes/spyglass.png" x="146" y="60" width="28" height="28"/>' + view + outline
+    + '<image href="scenes/hotbar.png" x="69" y="171" width="182" height="22"/>'
+    + '<image href="scenes/hotbar-selection.png" x="148" y="170" width="24" height="23"/>'
+    + '<image class="item" href="scenes/spyglass-item.png" x="152" y="174" width="16" height="16"/>'
+    + pointer + '</svg>';
+})();
+
+/**
+ * What each step's frame shows while it is in the gate, named by its scene: field (scene: aim | picture).
+ * A step with no scene, or one this page does not know, shows its number exposed large instead.
+ */
+const SCENES = {
+  place: () => `${PLACE}<span class="tag">ISO 30°</span>`,
+  aim: src => `<img class="world" src="${escape(src)}" alt="" loading="lazy">`
+    + '<span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>'
+    + `<span class="af"></span><span class="hand"><img src="${escape(src)}" alt="" loading="lazy"></span><span class="tag"><i></i>LV</span>`,
+  // The photo, four maps across and three down, is cut into its maps.
+  hang: src => `<span class="wall"></span><span class="ghost"></span><span class="photo" style="--src:url('${escape(src)}')">`
+    + Array.from({length: 12}, (_, i) => `<span class="tile" style="--i:${i};--x:${i % 4 * 100 / 3}%;--y:${Math.floor(i / 4) * 50}%"></span>`).join('')
+    + `</span><span class="whole" style="--src:url('${escape(src)}')"></span>`
+    + '<span class="shade"></span><span class="flash"></span><span class="tag">12 MAPS · GOLD</span>',
+};
+
+/**
+ * How it works: every step is drawn at once, by the first, as the projector and the list beside it; the
+ * film's frames are the scenes, the list says the words.
+ */
+Content.kind('step', (block, _, blocks) => {
+  const steps = blocks.filter(other => other.kind === 'step');
+  if (steps[0] !== block) return '';
+  const frame = (step, i) => {
+    const [scene, src] = step.pairs('scene')[0] || [];
+    const drawn = SCENES[scene] ? SCENES[scene](src || '') : `<span class="number">${String(i + 1).padStart(2, '0')}</span>`;
+    return `<div class="take"><span class="scene ${SCENES[scene] ? escape(scene) : ''}">${drawn}</span>`
+      + '<span class="edge"><span>IZOMAP 128</span><span class="n"></span></span></div>';
+  };
+  return '<div class="howto"><div class="projector" aria-hidden="true"><div class="reel">' + steps.map(frame).join('') + '</div></div>'
+    + '<ol class="howsteps">' + steps.map((step, i) => `<li><span class="bar"><span class="fill"></span></span>`
+      + `<button type="button"><span class="num">${String(i + 1).padStart(2, '0')}</span>${inline(step.one('name'))}</button>`
+      + `<div class="say">${step.html}</div></li>`).join('') + '</ol></div>';
+});
 
 Content.kind('gallery', block => `<div class="gallery" id="pictures">` + block.pairs('picture').map(([src, caption, shot]) =>
   `<figure><div class="frame"><img src="${escape(src)}" alt="${escape(caption || '')}" loading="lazy" width="1024" height="640">`
@@ -356,6 +527,38 @@ document.addEventListener('contentready', () => {
       // Every filter at once, so switching never waits on the network.
       new Image().src = `${folder}${button.dataset.f}.png`;
     });
+  }
+
+  /*
+   * The projector: the frame in the gate is the step that is lit, and each moves on to the next when the
+   * thread along the lit step has filled. Taking the class off and putting it back starts the frame's scene
+   * and the thread again from the beginning. Off screen or in a hidden tab it stops (away); a mouse over it
+   * holds the frame it has (hold), a touch does not, as a finger lifted is not a pointer that left.
+   */
+  const howto = document.querySelector('.howto');
+  if (howto) {
+    const reel = howto.querySelector('.reel'), shots = [...reel.children], items = [...howto.querySelectorAll('.howsteps li')];
+    let at = 0, seen = false;
+    const show = next => {
+      at = (next + shots.length) % shots.length;
+      reel.style.setProperty('--at', at);
+      [...shots, ...items].forEach(part => part.classList.remove('on'));
+      void reel.offsetWidth;
+      shots[at].classList.add('on');
+      items.forEach((item, i) => {
+        item.classList.toggle('on', i === at);
+        item.querySelector('button').setAttribute('aria-current', i === at ? 'step' : 'false');
+      });
+    };
+    const run = () => howto.classList.toggle('away', !seen || document.hidden);
+    items.forEach((item, i) => item.onclick = () => show(i));
+    howto.addEventListener('animationend', event => { if (event.target.classList.contains('fill')) show(at + 1); });
+    howto.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') howto.classList.add('hold'); });
+    howto.addEventListener('pointerleave', () => howto.classList.remove('hold'));
+    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }, {threshold: .35}).observe(howto);
+    document.addEventListener('visibilitychange', run);
+    run();
+    show(0);
   }
 
   Lightbox.wire('#pictures figure');
